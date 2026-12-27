@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taylor Series Lab</title>
+<style>
+:root{--ink:#182b38;--muted:#526572;--bg:#f3f6f7;--card:#fff;--line:#dbe3e7;--blue:#1769a6;--orange:#bc5118;--teal:#087f79;--purple:#8654a2;--radius:13px;--shadow:0 2px 9px #1633460a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1400px;margin:auto;padding:25px 24px 38px}header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:20px}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.035em;margin:0;line-height:1.15}header p{color:var(--muted);margin:8px 0 0}button,input,select{font:inherit;color:inherit}button,select{border:1px solid #b9c9d2;border-radius:8px;background:white;padding:8px 12px;cursor:pointer}button:hover,select:hover{border-color:var(--blue);background:#f3f9fe}button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #79bce8;outline-offset:3px}button.primary{background:var(--blue);color:white;border-color:var(--blue)}button.primary:hover{background:#125786}button:disabled{opacity:.5;cursor:not-allowed}nav{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:17px;flex-wrap:wrap}nav button{border:0;border-radius:8px 8px 0 0;background:transparent;padding:10px 18px;color:var(--muted);font-weight:650}nav button[aria-selected=true]{color:var(--blue);background:white;box-shadow:inset 0 -3px var(--blue)}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;min-width:0}.layout{display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr);gap:16px;align-items:start}.controls{display:grid;gap:15px}h2{font-size:19px;line-height:1.3;margin:0 0 10px}h3{font-size:16px;margin:0 0 7px}.field{display:grid;gap:5px}.field label{font-weight:650;display:flex;justify-content:space-between;gap:10px}.field output{color:var(--blue);font-variant-numeric:tabular-nums;font-weight:700}select{width:100%;max-width:100%}input[type=range]{width:100%;margin:5px 0;accent-color:var(--blue);cursor:pointer}.endpoints{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.hint,small{color:var(--muted);font-size:13px;line-height:1.45}.line{height:1px;background:var(--line)}.control-row{display:flex;gap:6px;flex-wrap:wrap}.control-row button{flex:1;white-space:nowrap;padding:8px 10px}.checkbox{display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer}.checkbox input{accent-color:var(--blue);margin:4px 0}.workspace{display:grid;gap:14px}.chart-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.chart-head h2{margin:0}.legend{display:flex;flex-wrap:wrap;gap:7px 17px;font-size:13px;color:var(--muted);margin:10px 0 4px}.legend span{display:flex;align-items:center;gap:7px}.swatch{width:24px;border-top:3px solid;display:inline-block}.swatch.dash{border-top-style:dashed}.swatch.fill{border:1px solid #d8e3ec;background:#edf2f6;height:11px}.plot{width:100%;height:clamp(290px,35vw,430px);display:block;touch-action:pan-y}.plot.small{height:260px}.plot.area{height:clamp(310px,39vw,460px)}.math{font: 19px/1.6 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}.formula{padding:12px 14px;border-left:3px solid var(--blue);background:#f2f7fb;border-radius:5px;margin-top:9px}.formula .math{font-size:20px}.formula .poly{font:17px/1.65 Georgia,"Times New Roman",serif;color:#1f3b4c;overflow-wrap:anywhere}.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.metric{border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-width:0}.metric span{font-size:12px;color:var(--muted);display:block}.metric strong{font-size:clamp(14px,1.5vw,20px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;display:block}.metric.err strong{color:var(--orange)}.subgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}.tablebox{overflow:auto;max-height:307px;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}th,td{padding:7px 9px;border-bottom:1px solid #edf0f2;white-space:nowrap}th{position:sticky;top:0;background:#f3f6f8;color:var(--muted);font-size:12px}th:first-child,td:first-child{text-align:left}tr.current{background:#fff1e5;color:#8d3612;font-weight:700}tr.zero{color:#788994}tr.future{color:#8c9ca5;background:#fafbfc}.notice{padding:10px 12px;border:1px solid #dde8ef;border-radius:8px;background:#f6f9fc;font-size:14px;margin-top:10px}.notice strong{color:var(--blue)}.notice.warn{background:#fff6ed;border-color:#f3d9c3}.notice.warn strong{color:#9c4315}.explain{margin:0;font-size:14px;color:var(--muted)}.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{font-size:13px;padding:6px 10px}.seg button[aria-pressed=true]{background:#e7f2fb;border-color:#8db8d9;color:#125486;font-weight:650}details{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}summary{cursor:pointer;color:var(--blue);font-weight:650}.taskgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.taskgrid p{font-size:15px}.taskgrid button{font-size:14px}.tag{font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:750;color:var(--teal)}a{color:var(--blue)}footer{font-size:13px;color:var(--muted);margin-top:20px}footer a{white-space:normal}p{margin:7px 0 12px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}
+@media(max-width:1000px){.subgrid{grid-template-columns:1fr}.layout{grid-template-columns:minmax(230px,270px) minmax(0,1fr)}.tablebox{max-height:210px}}
+@media(max-width:710px){main{padding:15px 12px 25px}header{align-items:flex-start;flex-direction:column;gap:8px}.layout{grid-template-columns:1fr}.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.controls h2,.controls .wide,.controls .line{grid-column:1/-1}.card{padding:13px}.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.taskgrid{grid-template-columns:1fr}nav button{font-size:14px;padding:8px 10px}.plot{height:320px}.plot.small{height:240px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* Custom-expression controls and mathematical formatting */
+#customControls{border:1px solid #dce7ee;background:#f7fafc;border-radius:9px;padding:11px;display:grid;gap:9px;min-width:0}
+#customExpr{width:100%;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.4;padding:8px;border:1px solid #b9c9d2;border-radius:6px;resize:vertical;color:var(--ink)}
+#customControls button{font-size:14px}#customStatus{min-height:1.1em;overflow-wrap:anywhere}.bad{color:#9c4315!important}
+#customControls details{margin:0;padding-top:6px}#customControls summary{font-size:13px}
+#paramControls{display:grid;gap:9px}.param-field{display:grid;gap:4px;border-top:1px solid #dbe3e7;padding-top:7px}.param-field label{font-size:13px;font-weight:650}
+.param-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(65px,85px);gap:8px;align-items:center}.param-row input[type=number],#customCenterNumber{width:100%;min-width:0;border:1px solid #b9c9d2;border-radius:6px;padding:4px 5px;background:white;font-size:13px}.param-range .param-row{grid-template-columns:1fr 1fr}.param-range summary{color:var(--muted)}
+#customCenterBox{display:grid;gap:4px}.fraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .14em;line-height:1.18;font-size:.93em;max-width:100%}.fraction>span:first-child{border-bottom:1px solid currentColor;padding:0 .15em .1em}.fraction>span:last-child{padding:.1em .15em 0}#customFormula{overflow-wrap:anywhere;margin-bottom:8px;border-bottom:1px solid #dbe5ee;padding-bottom:8px}#customCenterBox label{font-size:12px;font-weight:600}
+.lepage-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 0}.lepage-controls label{font-size:13px}.lepage-controls select{width:auto;padding:4px 7px;font-size:13px}.lepage-orders{display:flex;gap:4px 7px;flex-wrap:wrap;width:100%}.lepage-orders label{display:flex;gap:3px;align-items:center;min-width:34px}.lepage-orders input{accent-color:var(--blue)}.lepage-info{font-size:13px;color:var(--muted);line-height:1.5}
+.mv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px}.mv-grid h3{font-size:14px;margin:0 0 5px;text-align:center}.mv-map{width:100%;aspect-ratio:1.06;display:block;touch-action:pan-y}.mv-scales{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}.mv-scale{height:12px;border:1px solid #dce3e7;border-radius:3px;margin-top:4px}.mv-value{background:linear-gradient(90deg,#1d426e,#73acbd,#f5ebc8,#b54b25)}.mv-error{background:linear-gradient(90deg,#185a95,#f7f7f2,#b74321)}.mv-matrix-wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mv-matrix{display:inline-grid;grid-template-columns:1fr 1fr;gap:2px 17px;border-left:2px solid;border-right:2px solid;border-radius:7px;padding:4px 9px;font-size:17px;text-align:right;font-variant-numeric:tabular-nums}.quiz-options{display:grid;gap:8px;border:0;margin:15px 0;padding:0}.quiz-choice{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);padding:10px 13px;border-radius:8px;cursor:pointer}.quiz-choice:hover{background:#f4f8fb}.quiz-choice input{accent-color:var(--blue);margin-top:5px}.quiz-choice.correct{border-color:#6eb3a2;background:#edf8f4}.quiz-choice.incorrect{border-color:#ddb696;background:#fff5ed}
+@media(max-width:1000px){.mv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mv-grid>div:last-child{grid-column:1/-1;max-width:50%;width:100%;justify-self:center}}
+@media(max-width:530px){.mv-grid{grid-template-columns:1fr}.mv-grid>div:last-child{grid-column:auto;max-width:100%}.mv-scales{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Taylor Series Lab</h1><p>Build a local approximation, term by term. Explore when it works — and when it fails.</p></div><button id="resetTop">Reset lab</button></header>
+<nav role="tablist" aria-label="Lab views"><button id="tab-explore" role="tab" aria-selected="true" aria-controls="explore">Approximation &amp; error</button><button id="tab-area" role="tab" aria-selected="false" aria-controls="area">Geometric view</button><button id="tab-physics" role="tab" aria-selected="false" aria-controls="physics">Physics investigations</button><button id="tab-asymptotic" role="tab" aria-selected="false" aria-controls="asymptotic">Asymptotic series</button><button id="tab-multi" role="tab" aria-selected="false" aria-controls="multi">Multivariable Taylor</button><button id="tab-predict" role="tab" aria-selected="false" aria-controls="predict">Predict &amp; test</button></nav>
+<section id="explore" role="tabpanel" aria-labelledby="tab-explore">
+<div class="layout">
+<aside class="controls card">
+<h2>Experiment controls</h2>
+<div class="field wide"><label for="func">Function</label><select id="func">
+<option value="cos">cos(x)</option><option value="sin">sin(x)</option><option value="exp">exp(x)</option><option value="log">ln(1 + x)</option><option value="rational">1/(1 + x²)</option><option value="geom">1/(1 − x)</option><option value="sqrt">√(1 + x) − 1</option><option value="pendulum">1 − cos(x)</option><option value="gaussian">exp(−x²/2)</option><option value="flat">Smooth nonanalytic function</option><option value="custom">Custom function…</option>
+</select><div id="funcHint" class="hint"></div></div>
+<div id="customControls" class="wide" hidden>
+<label for="customExpr"><strong>Enter f(x)</strong></label>
+<textarea id="customExpr" rows="2" maxlength="300" spellcheck="false" autocapitalize="off">exp(-alpha*x^2)*cos(k*x)</textarea>
+<button id="applyCustom" class="primary">Apply function</button>
+<div id="customStatus" class="hint" role="status" aria-live="polite"></div>
+<details><summary>Expression syntax and examples</summary>
+<p class="hint">Use x as the variable; +, −, *, /, ^, parentheses; pi and e; sin, cos, tan, exp, log (natural), log10, sqrt, sinh, cosh, tanh, asin, acos, atan, abs. Use radians, e.g. <code>cos(k*x)</code>. Multiplication can be explicit (recommended) or implicit in <code>2x</code> and <code>2(x+1)</code>. Other identifiers become adjustable parameters (up to six). Use only plain mathematical expressions (not JavaScript). Use <code>alpha</code>, <code>theta</code>, etc.</p>
+<div class="field"><label for="customExamples">Example expression</label><select id="customExamples"><option value="">Choose an example…</option><option value="1/sqrt(1-x^2)">Lorentz factor</option><option value="sqrt(1+x^2)-1">Relativistic kinetic energy</option><option value="exp(-alpha*x^2)*cos(k*x)">Gaussian-modulated oscillation</option><option value="1/(exp(x)+1)">Fermi–Dirac distribution</option><option value="1/(exp(x)-1)">Bose–Einstein distribution (choose a ≠ 0)</option><option value="x^4/4-x^2/2">Double-well potential</option><option value="1/sqrt(1-2*x*cos(theta)+x^2)">Multipole generating function</option><option value="1/(1+25*x^2)">Finite convergence radius</option><option value="abs(x)">Cusp at zero</option></select></div>
+</details>
+<div id="parameterHelp" class="hint">Parameters are held fixed while differentiating with respect to x. Use sliders, enter exact values, or adjust their ranges.</div>
+<div id="paramControls"></div>
+</div>
+<div class="field"><label for="center">Expansion point <output id="centerOut">0</output></label><input id="center" type="range" min="-2" max="2" step=".05" value="0"><div class="endpoints"><span id="amin">−2</span><span id="amax">2</span></div><div id="customCenterBox" hidden><label for="customCenterNumber">Enter exact center a</label><input type="number" step="any" id="customCenterNumber" value="0"></div></div>
+<div class="field"><label for="order">Truncation order <output id="orderOut">2</output></label><input id="order" type="range" min="0" max="18" step="1" value="2"><div class="endpoints"><span>0 · constant</span><span>18</span></div></div>
+<div class="control-row wide"><button id="prevTerm" aria-label="Decrease order">− Term</button><button id="nextTerm" aria-label="Increase order">+ Term</button><button class="primary" id="play">▶ Build</button></div>
+<div class="line"></div>
+<div class="field"><label for="span">Distance displayed <output id="spanOut">4</output></label><input id="span" type="range" min="0.15" max="8" step=".05" value="4"><div class="endpoints"><span>Zoom in</span><span>Zoom out</span></div></div>
+<div class="field"><label for="probe">Displacement h = x − a <output id="probeOut">1</output></label><input id="probe" type="range" min="-4" max="4" step=".01" value="1"><div class="endpoints"><span id="hmin">−4</span><span id="hmax">4</span></div></div>
+<div class="line"></div>
+<div class="field wide"><label>Show on graph</label><label class="checkbox"><input id="previous" type="checkbox" checked>Previous partial sum P<sub>n−1</sub></label><label class="checkbox"><input id="correction" type="checkbox">Newest term c<sub>n</sub>h<sup>n</sup> (from zero)</label><label class="checkbox"><input id="radius" type="checkbox" checked>Radius of convergence, if known</label><label class="checkbox"><input id="gap" type="checkbox" checked>Truncation error at probe</label></div>
+<div id="interpret" class="notice wide"></div>
+</aside>
+<div class="workspace">
+<div class="card">
+<div class="chart-head"><h2 id="plotTitle">Function and approximation</h2><span class="hint">Click or drag in plot to move the probe.</span></div>
+<div class="legend"><span><i class="swatch" style="border-color:var(--blue)"></i>Exact f(x)</span><span><i class="swatch" style="border-color:var(--orange)"></i>Taylor polynomial P<sub>n</sub>(x)</span><span id="prevLegend"><i class="swatch dash" style="border-color:#7d8e99"></i>Previous order</span><span id="termLegend" hidden><i class="swatch dash" style="border-color:var(--purple)"></i>Newest term</span><span id="radiusLegend" hidden><i class="swatch fill"></i>Outside radius / boundary</span></div>
+<canvas class="plot" id="mainPlot" aria-label="Graph of exact function and Taylor polynomial with draggable evaluation point" role="img"></canvas>
+<div class="formula"><div class="math" id="customFormula" hidden></div><div class="math">P<sub>n</sub>(x) = ∑<sub>k=0</sub><sup>n</sup> [f<sup>(k)</sup>(a)/k!] (x − a)<sup>k</sup></div><div id="poly" class="poly"></div><div id="match" class="hint"></div></div>
+<div class="readouts" aria-live="off"><div class="metric"><span>Probe x</span><strong id="xVal"></strong></div><div class="metric"><span>Exact f(x)</span><strong id="fVal"></strong></div><div class="metric"><span>Approximation P<sub>n</sub>(x)</span><strong id="pVal"></strong></div><div class="metric err"><span>Absolute error |f − P<sub>n</sub>|</span><strong id="eVal"></strong></div></div>
+<div id="errorInfo" class="hint" style="margin-top:9px"></div>
+</div>
+<div class="subgrid">
+<div class="card"><div class="chart-head"><h2>Error diagnostics</h2><div class="seg"><button id="distanceBtn" aria-pressed="true">vs distance</button><button id="orderBtn" aria-pressed="false">vs order</button><button id="lepageBtn" aria-pressed="false">Compare orders</button></div></div><div id="lepageControls" class="lepage-controls" hidden><label for="lepageSide">Displacement</label><select id="lepageSide"><option value="1">h &gt; 0</option><option value="-1">h &lt; 0</option></select><label class="checkbox"><input id="lepageRef" type="checkbox" checked>Leading-term references</label><div id="lepageOrders" class="lepage-orders"></div><div id="lepageInfo" class="lepage-info"></div></div><div id="errorLegend" class="legend"></div><canvas id="errorPlot" class="plot small" role="img" aria-label="Logarithmic plot of absolute truncation error"></canvas><p class="explain" id="errorExplain"></p></div>
+<div class="card"><h2>How the terms are built</h2><p class="explain"><span class="math" style="font-size:16px">c<sub>k</sub> = f<sup>(k)</sup>(a)/k!</span> &nbsp; · &nbsp; Each row adds <span class="math" style="font-size:16px">c<sub>k</sub>h<sup>k</sup>.</span></p><div class="tablebox" id="tablebox"><table><thead><tr><th scope="col">k</th><th scope="col">f<sup>(k)</sup>(a)</th><th scope="col">c<sub>k</sub></th><th scope="col">term at h</th><th scope="col">P<sub>k</sub>(x)</th></tr></thead><tbody id="terms"></tbody></table></div><p class="hint" id="termInfo" style="margin:9px 0 0"></p></div>
+</div>
+</div>
+</div></section>
+<section id="area" role="tabpanel" aria-labelledby="tab-area" hidden>
+<div class="layout"><aside class="card controls"><h2>Area experiment</h2>
+<div class="field wide"><label for="areaFunc">Integrand g(x)</label><select id="areaFunc"><option value="exp">exp(x)</option><option value="sin">sin(x)</option><option value="linear">1 + x</option></select></div>
+<div class="field"><label for="areaA">Starting point a <output id="areaAOut"></output></label><input id="areaA" type="range" min="0" max="1.5" step=".05" value=".4"></div>
+<div class="field"><label for="areaH">Displacement h <output id="areaHOut"></output></label><input id="areaH" type="range" min=".05" max="2" step=".05" value="1.25"></div>
+<div class="field wide"><label for="areaOrder">Approximation to area</label><select id="areaOrder"><option value="1">First order · rectangle</option><option value="2" selected>Second order · rectangle + triangle</option></select></div>
+<p class="explain wide">Treat the integral as an area function A(x). Its first derivative is g(x), and its second derivative is g′(x). Approximating g by a tangent gives a quadratic approximation to the area.</p><div class="notice wide"><strong>Try it:</strong> Halve h repeatedly. How does the error change? Then choose the linear integrand. Why is the second-order area exact?</div>
+</aside><div class="workspace"><div class="card"><div class="chart-head"><h2>Why the quadratic term has a factor of ½</h2></div><div class="legend"><span><i class="swatch" style="border-color:var(--blue)"></i>g(x)</span><span><i class="swatch dash" style="border-color:var(--orange)"></i>Local approximation</span><span><i class="swatch fill" style="background:#cce0ee"></i>Rectangle</span><span><i class="swatch fill" style="background:#9dd8ce"></i>Signed triangle (order 2)</span><span><i class="swatch fill" style="background:#f5c6a6"></i>Remaining signed area</span></div><canvas id="areaPlot" class="plot area" role="img" aria-label="Integral area approximation with rectangle, triangle, and remaining area"></canvas>
+<div class="formula"><div class="math">A(a + h) − A(a) = ∫<sub>a</sub><sup>a+h</sup> g(t) dt ≈ g(a)h + ½g′(a)h²</div><div class="hint" id="areaCalc"></div></div>
+<div class="readouts"><div class="metric"><span>Exact area change</span><strong id="areaExact"></strong></div><div class="metric"><span>Rectangle</span><strong id="areaRect"></strong></div><div class="metric"><span>Triangle (signed)</span><strong id="areaTri"></strong></div><div class="metric err"><span>Absolute error</span><strong id="areaErr"></strong></div></div></div>
+<div class="card"><h2>Connect the geometry to Taylor's formula</h2><p>For small positive h, the rectangle has base h and height g(a); the triangle has base h and signed height g′(a)h. The factor of one-half is the triangle's area factor. This gives the first two nonconstant terms for A, since A′(a) = g(a) and A″(a) = g′(a).</p><p class="explain">The remaining colored region represents the signed difference between the true and approximate integrands. If g is curved, replacing it by its tangent generally leaves an area error of order h³.</p></div></div></div>
+</section>
+<section id="physics" role="tabpanel" aria-labelledby="tab-physics" hidden>
+<div class="taskgrid">
+<div class="card"><div class="tag">Mechanics</div><h2>Small oscillations of a pendulum</h2><div class="math">V(θ)/(mgℓ) = 1 − cos θ ≈ θ²/2</div><p>For the harmonic approximation, θ must be measured in radians. Investigate how large θ can become before the quadratic approximation is inaccurate.</p><button data-preset="pendulum">Launch experiment</button><details><summary>Questions and interpretation</summary><p>At what angle does the absolute error exceed 0.01? At what angle does the relative error exceed 1%? Which criterion is more useful depends on the quantity being predicted. The first omitted term is −θ⁴/24; the relative error is approximately θ²/12 for small θ.</p></details></div>
+<div class="card"><div class="tag">Special relativity</div><h2>Nonrelativistic kinetic energy</h2><div class="math">T/(mc²) = √(1+x) − 1, &nbsp; x = (p/mc)²</div><p>The leading approximation x/2 is p²/(2m) in energy units. Explore how relativistic corrections grow with momentum.</p><button data-preset="sqrt">Launch experiment</button><details><summary>Questions and interpretation</summary><p>Compare orders 1 and 2 at p/(mc)=0.5 (x=0.25). What happens beyond p/(mc)=1? Although the exact physical function exists there, the Maclaurin series has radius 1 in x because of its branch point at x = −1. Expansion in a different variable can be useful.</p></details></div>
+<div class="card"><div class="tag">Statistical mechanics</div><h2>Boltzmann weight</h2><div class="math">e<sup>−βΔE</sup> = e<sup>x</sup>, &nbsp; x = −βΔE</div><p>At high temperature or for small energy differences, the dimensionless displacement is small. Compare the linear and quadratic approximations at x = −0.5.</p><button data-preset="exp">Launch experiment</button><details><summary>Questions and interpretation</summary><p>At what negative x does the linear approximation become unphysical (negative)? Is this failure due to a finite convergence radius? No: the exponential's Taylor series converges everywhere, but low orders need not preserve positivity.</p></details></div>
+<div class="card"><div class="tag">Analytic structure</div><h2>Real smoothness is not enough</h2><div class="math">f(x) = 1/(1 + x²)</div><p>The exact function is smooth for every real x. Explore why its expansion about zero improves inside |x| &lt; 1 but not outside it.</p><button data-preset="rational">Launch experiment</button><details><summary>Questions and interpretation</summary><p>Compare h = 0.7, 1, and 1.3 in the error-vs-order view. The complex poles x = ±i limit the radius, even though there are no real singularities. Moving the center changes the distance to those poles.</p></details></div>
+<div class="card"><div class="tag">Local power counting</div><h2>How fast do errors shrink?</h2><div class="math">|f(a+h) − P<sub>n</sub>(a+h)| ∼ |c<sub>m</sub>| |h|<sup>m</sup></div><p>For analytic functions, m is the first omitted nonzero Taylor coefficient's index. Compare sine and cosine at zero after truncating at second order.</p><button data-preset="cos">Launch experiment</button><details><summary>Questions and interpretation</summary><p>Cosine is even, so the cubic term vanishes and the leading error is order h⁴. Sine is odd and its second-order truncation has cubic error. On a log-log plot the respective slopes approach 4 and 3.</p></details></div>
+<div class="card"><div class="tag">Beyond analyticity</div><h2>All derivatives, but no reconstruction</h2><div class="math">f(x)=e<sup>−1/x²</sup> (x ≠ 0), &nbsp; f(0)=0</div><p>This function is infinitely differentiable and all its derivatives at the origin are zero. Can increasing the Taylor order improve the approximation?</p><button data-preset="flat">Launch experiment</button><details><summary>Questions and interpretation</summary><p>The Taylor series is identically zero and converges everywhere, yet it agrees with the function only at x = 0. Smoothness and analyticity are different properties. The error shrinks faster than any fixed power of h near the origin.</p></details></div>
+</div></section>
+<section id="asymptotic" role="tabpanel" aria-labelledby="tab-asymptotic" hidden>
+<div class="layout"><aside class="card controls">
+<h2>Asymptotic series experiment</h2>
+<div class="field wide"><label for="asyG">Expansion parameter g <output id="asyGOut"></output></label><input type="range" id="asyG" min=".05" max=".95" step=".01" value=".20"><div class="endpoints"><span>0.05</span><span>0.95</span></div></div>
+<div class="field wide"><label for="asyN">Truncation order n <output id="asyNOut"></output></label><input type="range" id="asyN" min="0" max="36" value="3" step="1"></div>
+<div class="control-row wide"><button id="asyPrev">− Term</button><button id="asyNext">+ Term</button><button id="asyBest" class="primary">Best order</button></div>
+<label class="checkbox wide"><input id="asyCompare" type="checkbox" checked>Compare convergent geometric series</label>
+<label class="checkbox wide"><input id="asyTerm" type="checkbox" checked>Show magnitude of first omitted term</label>
+<div class="notice wide" id="asyNotice"></div>
+<div class="hint wide">Try g = 0.1, then g = 0.4. Does the best order increase or decrease as the expansion parameter decreases?</div>
+</aside><div class="workspace">
+<div class="card"><h2>More terms are not always better</h2>
+<div class="formula"><div class="math">F(g) = ∫<sub>0</sub><sup>∞</sup> e<sup>−t</sup>/(1+gt) dt &nbsp; ∼ &nbsp; ∑<sub>k=0</sub><sup>∞</sup> (−1)<sup>k</sup> k! g<sup>k</sup></div><p class="explain">For g &gt; 0, the integral is finite. The expansion as g → 0<sup>+</sup> is asymptotic: each fixed truncation gives increasingly accurate local behavior, yet the infinite series diverges for every nonzero g. Compare with G(g)=1/(1+g), whose geometric series converges for |g| &lt; 1.</p></div>
+<div class="legend"><span><i class="swatch" style="border-color:var(--orange)"></i>Asymptotic absolute error</span><span id="asyGeoLegend"><i class="swatch" style="border-color:var(--blue)"></i>Geometric absolute error</span><span id="asyTermLegend"><i class="swatch dash" style="border-color:var(--teal)"></i>First omitted term</span><span><i class="swatch dash" style="border-color:var(--purple)"></i>Best order (0–36)</span></div>
+<canvas id="asyPlot" class="plot" role="img" aria-label="Log absolute error for asymptotic and convergent series, by truncation order"></canvas>
+<div class="readouts"><div class="metric"><span>Exact integral F(g)</span><strong id="asyExact"></strong></div><div class="metric"><span>Partial sum Sₙ(g)</span><strong id="asySum"></strong></div><div class="metric err"><span>Absolute error</span><strong id="asyErr"></strong></div><div class="metric"><span>Best order in range</span><strong id="asyOpt"></strong></div></div>
+<div class="hint" id="asyDetail"></div></div>
+<div class="card"><h2>Why an optimal truncation exists</h2><div class="math">|T<sub>k+1</sub>/T<sub>k</sub>| = (k+1)g</div><p>The terms initially decrease when (k+1)g is less than 1, then increase factorially. The best order is typically near 1/g, not infinity. This is a useful model for understanding asymptotic perturbative expansions. The plotted error is calculated directly using the integral remainder, rather than subtracting nearly equal numbers:</p><div class="math">|F(g) − S<sub>n</sub>(g)| = g<sup>n+1</sup>∫<sub>0</sub><sup>∞</sup> e<sup>−t</sup>t<sup>n+1</sup>/(1+gt) dt.</div></div>
+</div></div></section>
+<section id="multi" role="tabpanel" aria-labelledby="tab-multi" hidden>
+<div class="layout"><aside class="card controls">
+<h2>Two-variable experiment</h2>
+<div class="field wide"><label for="mvFunc">Function F(x,y)</label><select id="mvFunc"><option value="potential">Coupled anharmonic potential</option><option value="likelihood">Non-Gaussian log likelihood</option><option value="banana">Rosenbrock valley</option><option value="saddle">Nonquadratic saddle</option></select></div>
+<div class="field wide"><label for="mvK" id="mvKLabel">Coupling ρ <output id="mvKOut"></output></label><input type="range" id="mvK" min="-.9" max=".9" value=".45" step=".05"></div>
+<div class="field"><label for="mvAx">Center aₓ <output id="mvAxOut"></output></label><input id="mvAx" type="range" min="-2" max="2" step=".05" value=".4"></div>
+<div class="field"><label for="mvAy">Center aᵧ <output id="mvAyOut"></output></label><input id="mvAy" type="range" min="-2" max="2" step=".05" value="-.2"></div>
+<div class="field wide"><label for="mvOrder">Truncation order <output id="mvOrderOut"></output></label><input id="mvOrder" type="range" min="0" max="2" value="2" step="1"><div class="endpoints"><span>0 · value</span><span>2 · Hessian</span></div></div>
+<div class="field"><label for="mvSpan">Display half-width <output id="mvSpanOut"></output></label><input id="mvSpan" type="range" min=".3" max="3" value="1.65" step=".05"></div>
+<div class="field"><label for="mvDx">Displacement hₓ <output id="mvDxOut"></output></label><input id="mvDx" type="range" min="-1.65" max="1.65" value=".9" step=".05"></div>
+<div class="field"><label for="mvDy">Displacement hᵧ <output id="mvDyOut"></output></label><input id="mvDy" type="range" min="-1.65" max="1.65" value=".65" step=".05"></div>
+<label class="checkbox wide"><input id="mvVectors" type="checkbox" checked>Show gradient and Hessian principal directions</label>
+<div id="mvHint" class="notice wide"></div>
+</aside><div class="workspace">
+<div class="card"><h2>Local approximation to a surface</h2>
+<div class="formula"><div class="math" id="mvFormula"></div><div class="math">P₂(a+h) = F(a) + ∇F(a) · h + ½ h<sup>T</sup> H(a) h</div><div class="hint">Click any map to set h. Exact and approximation use the same color scale; the signed error map uses its own symmetric scale.</div></div>
+<div class="mv-grid"><div><h3>Exact F(x,y)</h3><canvas class="mv-map" id="mvExactPlot" role="img" aria-label="Exact function heat map and contours"></canvas></div><div><h3 id="mvApproxTitle">Approximation P₂</h3><canvas class="mv-map" id="mvApproxPlot" role="img" aria-label="Taylor approximation heat map and contours"></canvas></div><div><h3>Signed error F − P</h3><canvas class="mv-map" id="mvErrorPlot" role="img" aria-label="Signed error heat map and contours"></canvas></div></div>
+<div class="legend"><span><i class="swatch" style="border-color:var(--teal)"></i>Gradient direction (normalized)</span><span><i class="swatch dash" style="border-color:#212b34"></i>Hessian eigenvectors</span><span>● Expansion center &nbsp; ◇ Probe</span></div>
+<div class="mv-scales"><div><div class="hint">Shared function-value scale</div><div class="mv-scale mv-value"></div><div class="endpoints"><span id="mvMin"></span><span id="mvMax"></span></div></div><div><div class="hint">Signed error scale (zero at midpoint)</div><div class="mv-scale mv-error"></div><div class="endpoints"><span id="mvErrMin"></span><span id="mvErrMax"></span></div></div></div>
+<div class="readouts"><div class="metric"><span>F at probe</span><strong id="mvFVal"></strong></div><div class="metric"><span>P at probe</span><strong id="mvPVal"></strong></div><div class="metric err"><span>Absolute error</span><strong id="mvErrVal"></strong></div><div class="metric"><span>Cross term Hₓᵧ hₓ hᵧ (order 2)</span><strong id="mvCross"></strong></div></div></div>
+<div class="subgrid"><div class="card"><h2>Directional slice through the center</h2><div class="legend"><span><i class="swatch" style="border-color:var(--blue)"></i>Exact function</span><span><i class="swatch" style="border-color:var(--orange)"></i>Approximation</span></div><canvas id="mvSlice" class="plot small" role="img" aria-label="Exact and approximate directional slices through expansion center and probe"></canvas><p class="hint">Along the unit vector h/|h|, the problem becomes a one-dimensional Taylor expansion. The probe is at positive signed distance |h|.</p></div>
+<div class="card"><h2>Local gradient and Hessian</h2><div class="math">∇F(a) = <span id="mvGrad"></span></div><div class="math mv-matrix-wrap">H(a) = <span class="mv-matrix"><span id="mvHxx"></span><span id="mvHxy"></span><span id="mvHyx"></span><span id="mvHyy"></span></span></div><p class="hint">Eigenvalues: <strong id="mvEig"></strong></p><p class="explain" id="mvClass"></p><div class="formula"><div class="hint">At the probe</div><div id="mvTerms" class="math" style="font-size:16px"></div></div></div></div>
+</div></div></section>
+<section id="predict" role="tabpanel" aria-labelledby="tab-predict" hidden>
+<div class="layout"><aside class="card"><h2>Prediction practice</h2><p class="explain">Commit to a prediction before revealing the answer. After each response, open the corresponding experiment to test your intuition.</p><div class="metric"><span>Correct on first attempt</span><strong id="quizScore">0 / 0</strong></div><p id="quizCount" class="hint"></p><div class="control-row"><button id="quizPrevious">Previous</button><button id="quizNext">Next</button></div><button id="quizReset" style="margin-top:8px">Restart practice</button></aside>
+<div class="workspace"><div class="card"><div id="quizTopic" class="tag"></div><h2 id="quizQuestion"></h2><div class="math" id="quizFormula"></div><form id="quizForm"><fieldset id="quizOptions" class="quiz-options"><legend class="sr-only">Select a prediction</legend></fieldset><button id="quizSubmit" class="primary" type="submit" disabled>Check prediction</button></form><div id="quizFeedback" class="notice" role="status" hidden></div><button id="quizLaunch" hidden style="margin-top:12px">Open experiment</button></div><div id="quizSummary" class="card" hidden><h2>Practice complete</h2><p id="quizSummaryText"></p></div></div>
+</div></section>
+<footer>Offline, dependency-free teaching widget. Inspired by <a href="https://www.3blue1brown.com/lessons/taylor-series/" target="_blank" rel="noopener">Taylor series</a> and its <a href="https://www.3blue1brown.com/lessons/taylor-series-geometric-view/" target="_blank" rel="noopener">geometric perspective</a> (3Blue1Brown), and <a href="https://spotintelligence.com/2025/11/12/taylor-series/" target="_blank" rel="noopener">Taylor Series Made Simple</a>. The plots and exercises are original. Undefined real-valued samples are omitted; very narrow singularities may be missed by finite plotting resolution. Custom expressions use real-valued Taylor-mode automatic differentiation with coefficients through order 24 (displayed through order 18). Radius estimates are numerical heuristics, not proofs of convergence.</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const C={blue:"#1769a6",orange:"#bc5118",teal:"#087f79",purple:"#8654a2",gray:"#82929c",ink:"#243a49",grid:"#e2e8ec",axis:"#a2b2bd"};
+const N=24, PI=Math.PI, INF=Infinity;
+let factorial=[1]; for(let k=1;k<=N;k++)factorial[k]=factorial[k-1]*k;
+const clean=x=>Math.abs(x)<1e-15?0:x;
+function trigCoef(a,k,phase=0){return clean(Math.cos(a+phase+(k%4)*PI/2))/factorial[k]}
+const functions={
+ cos:{name:"cos(x)", f:Math.cos,c:(a,k)=>trigCoef(a,k), R:()=>INF, hint:"Even about zero: all odd powers vanish.", min:-3,max:3, h:1.5,span:4,n:2},
+ sin:{name:"sin(x)", f:Math.sin,c:(a,k)=>trigCoef(a,k,-PI/2), R:()=>INF, hint:"Odd about zero: all even powers vanish.", min:-3,max:3,h:1.5,span:4,n:3},
+ exp:{name:"exp(x)", f:Math.exp,c:(a,k)=>Math.exp(a)/factorial[k],R:()=>INF,hint:"Converges for every real x, but finite-order error grows far from a.",min:-2,max:2,h:1,span:3,n:2},
+ log:{name:"ln(1+x)",f:x=>x>-1?Math.log1p(x):NaN,c:(a,k)=>k===0?Math.log1p(a):(-1)**(k-1)/(k*(1+a)**k),R:a=>1+a,why:"The logarithm is singular at x = −1.",hint:"Real domain x > −1; the series also has a finite convergence radius.",min:-.85,max:3,h:.8,span:2.5,n:3},
+ rational:{name:"1/(1+x²)",f:x=>1/(1+x*x),seq:a=>{let d=1+a*a,c=[1/d];for(let k=1;k<=N;k++)c[k]=-(2*a*c[k-1]+(k>1?c[k-2]:0))/d;return c},R:a=>Math.hypot(a,1),why:"The complex poles at x = ±i limit the radius.",hint:"Smooth on the entire real axis, but complex singularities limit convergence.",min:-3,max:3,h:1.3,span:2.5,n:4},
+ geom:{name:"1/(1−x)",f:x=>x===1?NaN:1/(1-x),c:(a,k)=>1/(1-a)**(k+1),R:a=>Math.abs(1-a),why:"The pole at x = 1 limits the radius.",hint:"A geometric series about zero. The pole at x = 1 limits convergence.",min:-3,max:.85,h:-.8,span:2.5,n:3,pole:1},
+ sqrt:{name:"√(1+x) − 1",f:x=>x>=-1?x/(Math.sqrt(1+x)+1):NaN,seq:a=>{let q=Math.sqrt(1+a),c=[a/(q+1)],b=q;for(let k=1;k<=N;k++){b*=((.5-(k-1))/k)/(1+a);c[k]=b}return c},R:a=>1+a,why:"The branch point at x = −1 limits the radius.",hint:"Relativistic kinetic energy in units mc² with x = (p/mc)².",min:-.85,max:3,h:.5,span:2.5,n:1},
+ pendulum:{name:"1−cos(x)",f:x=>2*Math.sin(x/2)**2,c:(a,k)=>k===0?2*Math.sin(a/2)**2:-trigCoef(a,k),R:()=>INF,hint:"Pendulum potential V/(mgℓ) with x = θ in radians.",min:-3,max:3,h:1,span:3,n:2},
+ gaussian:{name:"exp(−x²/2)",f:x=>Math.exp(-x*x/2),seq:a=>{let c=[Math.exp(-a*a/2)];for(let k=1;k<=N;k++)c[k]=(-a*c[k-1]-(k>1?c[k-2]:0))/k;return c},R:()=>INF,hint:"A Gaussian: convergence everywhere, but finite polynomials can behave poorly in the tails.",min:-3,max:3,h:1.5,span:4,n:2},
+ flat:{name:"exp(−1/x²), f(0)=0",f:x=>x===0?0:Math.exp(-1/(x*x)),c:()=>0,R:()=>INF,hint:"Infinitely smooth but not analytic at zero. Every Taylor coefficient is zero.",min:0,max:0,h:1,span:3,n:4,flat:true}
+};
+// Custom-function parser and Taylor-mode automatic differentiation.
+// Tokens are parsed into an allowlisted AST; no eval, Function, or JS execution.
+const CUSTOM_DEFAULT="exp(-alpha*x^2)*cos(k*x)";
+const elementary=new Map([
+ ["sin",Math.sin],["cos",Math.cos],["tan",x=>Math.abs(Math.cos(x))<1e-14?NaN:Math.tan(x)],
+ ["exp",Math.exp],["log",Math.log],["ln",Math.log],["log10",Math.log10],["sqrt",Math.sqrt],
+ ["sinh",Math.sinh],["cosh",Math.cosh],["tanh",Math.tanh],["asin",Math.asin],["acos",Math.acos],["atan",Math.atan],["abs",Math.abs]
+]);
+function parseCustom(source){
+ let src=source.trim().replace(/^f\s*\(\s*x\s*\)\s*=\s*/i,"").replaceAll("**","^").replaceAll("−","-").replaceAll("×","*").replaceAll("·","*").replaceAll("π","pi").replaceAll("²","^2").replaceAll("³","^3");
+ if(!src||src.length>300)throw Error("Enter a mathematical expression of 1–300 characters.");
+ const tokens=[];let pos=0;
+ while(pos<src.length){if(/\s/.test(src[pos])){pos++;continue}let rest=src.slice(pos),m=rest.match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
+ if(m){let val=Number(m[0]);if(!Number.isFinite(val))throw Error("Number is too large.");tokens.push({type:"num",val});pos+=m[0].length;continue}
+ m=rest.match(/^[A-Za-z][A-Za-z0-9_]{0,23}/);
+ if(m){tokens.push({type:"id",val:m[0]});pos+=m[0].length;continue}
+ if("+-*/^()".includes(src[pos])){tokens.push({type:src[pos],val:src[pos]});pos++;continue}
+ throw Error("Unsupported character at position "+(pos+1)+": "+src[pos]);}
+ if(tokens.length>180)throw Error("Expression is too complex (maximum 180 tokens).");
+ tokens.push({type:"end"});let i=0,params=new Set();const peek=()=>tokens[i],take=()=>tokens[i++],expect=t=>{if(peek().type!==t)throw Error("Expected "+t+" near token "+(i+1)+".");return take()};
+ const bin=(op,l,r)=>({kind:"bin",op,l,r,dep:l.dep||r.dep});
+ function sum(){let l=product();while(["+","-"].includes(peek().type)){let op=take().type;l=bin(op,l,product())}return l}
+ function product(){let l=unary();while(["*","/","id","("].includes(peek().type)){let op=["*","/"].includes(peek().type)?take().type:"*";l=bin(op,l,unary())}return l}
+ function unary(){if(peek().type==="+"||peek().type==="-"){let op=take().type,arg=unary();return op==="+"?arg:{kind:"neg",arg,dep:arg.dep}}return power()}
+ function power(){let l=atom();if(peek().type==="^"){take();l=bin("^",l,unary())}return l}
+ function atom(){let t=take();if(t.type==="num")return {kind:"num",v:t.val,dep:false};
+ if(t.type==="("){let a=sum();expect(")");return a}
+ if(t.type==="id"){let name=t.val;if(elementary.has(name)){expect("(");let arg=sum();expect(")");return {kind:"call",name,arg,dep:arg.dep}}
+ if(name==="x")return {kind:"x",dep:true};if(name==="pi"||name==="e")return {kind:"const",name,dep:false};
+ if(peek().type==="(")throw Error("Unknown function "+name+"(). For multiplication use "+name+"*(...).");
+ if(name==="constructor"||name==="prototype"||name==="__proto__")throw Error("Reserved identifier.");
+ params.add(name);if(params.size>6)throw Error("At most six adjustable parameters are supported.");return {kind:"param",name,dep:false}}
+ throw Error("Expected a number, x, parameter, or function near token "+i+".")}
+ const ast=sum();expect("end");return {ast,params:[...params],source:src};
+}
+function scalar(node,x,p){
+ switch(node.kind){case"num":return node.v;case"const":return node.name==="pi"?Math.PI:Math.E;case"x":return x;case"param":return p[node.name].value;case"neg":return -scalar(node.arg,x,p);
+ case"call":return elementary.get(node.name)(scalar(node.arg,x,p));
+ case"bin":{let u=scalar(node.l,x,p),v=scalar(node.r,x,p);if(!Number.isFinite(u)||!Number.isFinite(v))return NaN;switch(node.op){case"+":return u+v;case"-":return u-v;case"*":return u*v;case"/":return v===0?NaN:u/v;case"^":return u===0&&v===0?1:Math.pow(u,v)}}}
+ return NaN;
+}
+const jet0=v=>{let q=Array(N+1).fill(0);q[0]=v;return q};
+const jetScale=(u,s)=>u.map(v=>v*s);
+const jetAdd=(u,v,sign=1)=>u.map((a,k)=>a+sign*v[k]);
+function jetMul(u,v){let q=jet0(0);for(let k=0;k<=N;k++){for(let j=0;j<=k;j++)q[k]+=u[j]*v[k-j]}return q}
+function jetDiv(u,v){if(v[0]===0)throw Error("Division by zero at the expansion point; a Taylor series cannot be computed for this expression there.");let q=jet0(0);for(let k=0;k<=N;k++){let t=u[k];for(let j=1;j<=k;j++)t-=v[j]*q[k-j];q[k]=t/v[0]}return q}
+function jetDer(u){return u.map((_,k)=>k<N?(k+1)*u[k+1]:0)}
+function jetInt(u,c){return u.map((_,k)=>k===0?c:u[k-1]/k)}
+function jetExp(u){let q=jet0(Math.exp(u[0]));for(let k=1;k<=N;k++){let t=0;for(let j=1;j<=k;j++)t+=j*u[j]*q[k-j];q[k]=t/k}return q}
+function jetLog(u){if(!(u[0]>0))throw Error("log requires a strictly positive argument at the expansion point.");return jetInt(jetDiv(jetDer(u),u),Math.log(u[0]))}
+function jetSqrt(u){if(!(u[0]>0))throw Error("sqrt requires a strictly positive argument at the expansion point for Taylor-mode differentiation. A zero may be a branch point or cusp.");let q=jet0(Math.sqrt(u[0]));for(let k=1;k<=N;k++){let t=u[k];for(let j=1;j<k;j++)t-=q[j]*q[k-j];q[k]=t/(2*q[0])}return q}
+function jetTrig(u,hyper=false){let s=jet0(hyper?Math.sinh(u[0]):Math.sin(u[0])),c=jet0(hyper?Math.cosh(u[0]):Math.cos(u[0]));for(let k=1;k<=N;k++){let a=0,b=0;for(let j=1;j<=k;j++){a+=j*u[j]*c[k-j];b+=j*u[j]*s[k-j]}s[k]=a/k;c[k]=(hyper?1:-1)*b/k}return [s,c]}
+function jetIntegerPow(u,v){
+ if(v===0)return jet0(1);if(v<0)return jetDiv(jet0(1),jetIntegerPow(u,-v));let q=jet0(1),p=u;while(v>0){if(v%2===1)q=jetMul(q,p);v=Math.floor(v/2);if(v)p=jetMul(p,p)}return q;
+}
+function jetPow(u,v,fixed){
+ if(fixed&&Number.isSafeInteger(v[0])){if(Math.abs(v[0])>1000000)throw Error("Integer exponent too large for automatic differentiation.");return jetIntegerPow(u,v[0])}
+ if(!(u[0]>0))throw Error("Noninteger or variable powers require a strictly positive base at the expansion point.");
+ return jetExp(jetMul(v,jetLog(u)));
+}
+function jetCall(name,u){
+ switch(name){case"exp":return jetExp(u);case"ln":case"log":return jetLog(u);case"log10":return jetScale(jetLog(u),1/Math.LN10);case"sqrt":return jetSqrt(u);
+ case"sin":return jetTrig(u)[0];case"cos":return jetTrig(u)[1];case"sinh":return jetTrig(u,true)[0];case"cosh":return jetTrig(u,true)[1];
+ case"tan":{let [s,c]=jetTrig(u);if(Math.abs(c[0])<1e-14)throw Error("tan is singular or too close to a pole at the expansion point.");return jetDiv(s,c)}
+ case"tanh":{let [s,c]=jetTrig(u,true);return jetDiv(s,c)}
+ case"atan":return jetInt(jetDiv(jetDer(u),jetAdd(jet0(1),jetMul(u,u))),Math.atan(u[0]));
+ case"asin":case"acos":{if(!(Math.abs(u[0])<1))throw Error(name+" requires an argument strictly between −1 and 1 for a regular Taylor expansion.");let d=jetDiv(jetDer(u),jetSqrt(jetAdd(jet0(1),jetMul(u,u),-1)));return jetInt(name==="acos"?jetScale(d,-1):d,elementary.get(name)(u[0]))}
+ case"abs":if(u[0]===0)throw Error("abs has a possible cusp at a zero of its argument. Move the expansion point; the parser cannot prove smooth cancellation.");return jetScale(u,Math.sign(u[0]));}
+ throw Error("Unsupported function: "+name);
+}
+function customJet(node,a,p){
+ if(!node.dep){let v=scalar(node,a,p);if(!Number.isFinite(v))throw Error("A constant or parameter subexpression is undefined or infinite.");return jet0(v)}
+ switch(node.kind){case"x":{let q=jet0(a);q[1]=1;return q}case"neg":return jetScale(customJet(node.arg,a,p),-1);case"call":return jetCall(node.name,customJet(node.arg,a,p));
+ case"bin":{let u=customJet(node.l,a,p),v=customJet(node.r,a,p);switch(node.op){case"+":return jetAdd(u,v);case"-":return jetAdd(u,v,-1);case"*":return jetMul(u,v);case"/":return jetDiv(u,v);case"^":return jetPow(u,v,!node.r.dep)}}}
+ throw Error("Invalid mathematical expression.");
+}
+function customCoefficients(ast,a,p){let q=customJet(ast,a,p);if(q.some(x=>!Number.isFinite(x)))throw Error("Coefficient overflow or invalid arithmetic. Try moving the expansion point or rescaling parameters.");return q}
+// Render a formatted expression from the AST (never from raw user HTML).
+const greek={alpha:"α",beta:"β",gamma:"γ",theta:"θ",lambda:"λ",mu:"μ",sigma:"σ",omega:"ω",phi:"φ",delta:"δ",epsilon:"ε"};
+function mathHTML(node){
+ switch(node.kind){case"num":return String(node.v);case"x":return "<i>x</i>";case"const":return node.name==="pi"?"π":"e";case"param":return "<i>"+(Object.hasOwn(greek,node.name)?greek[node.name]:node.name)+"</i>";
+ case"neg":return "−("+mathHTML(node.arg)+")";case"call":{let n=node.name;return n==="sqrt"?"√("+mathHTML(node.arg)+")":n==="abs"?"|"+mathHTML(node.arg)+"|":(n==="log"?"ln":n)+"("+mathHTML(node.arg)+")"}
+ case"bin":{let l=mathHTML(node.l),r=mathHTML(node.r);if(node.op==="/")return '<span class="fraction"><span>'+l+'</span><span>'+r+'</span></span>';if(node.op==="^")return (["num","x","param","const","call"].includes(node.l.kind)?l:"("+l+")")+"<sup>"+r+"</sup>";if(node.op==="*"){if(node.l.kind==="bin"&&["+","-"].includes(node.l.op))l="("+l+")";if(node.r.kind==="bin"&&["+","-"].includes(node.r.op))r="("+r+")";return l+" · "+r}if(node.op==="-"&&node.r.kind==="bin"&&["+","-"].includes(node.r.op))r="("+r+")";return l+(node.op==="+"?" + ":" − ")+r}}
+}
+function containsAbs(node){return node.kind==="call"&&(node.name==="abs"||containsAbs(node.arg))||node.kind==="neg"&&containsAbs(node.arg)||node.kind==="bin"&&(containsAbs(node.l)||containsAbs(node.r))}
+function radiusEstimate(c){
+ // Gap-aware ratio estimates avoid treating symmetry-enforced zero coefficients as poles.
+ // These finite-order estimates are diagnostic only; no exact radius is inferred.
+ let nonzero=[];for(let k=8;k<c.length;k++)if(c[k]!==0&&Number.isFinite(c[k]))nonzero.push(k);
+ if(nonzero.length<4||nonzero.at(-1)<N-2)return null;
+ let estimates=[];for(let j=1;j<nonzero.length;j++){let i=nonzero[j-1],k=nonzero[j],logr=(Math.log(Math.abs(c[i]))-Math.log(Math.abs(c[k])))/(k-i),r=Math.exp(logr);if(Number.isFinite(r)&&r>0)estimates.push(r)}
+ if(estimates.length<3)return null;
+ let tail=estimates.slice(-6).sort((a,b)=>a-b),med=tail.length%2?tail[(tail.length-1)/2]:Math.sqrt(tail[tail.length/2-1]*tail[tail.length/2]);
+ if(!Number.isFinite(med)||tail.at(-1)/tail[0]>1.8)return null;
+ // A rising estimate is typical for entire functions; avoid suggesting a finite radius.
+ let recent=estimates.slice(-3),early=estimates.slice(-6,-3);
+ if(early.length===3&&recent.reduce((a,b)=>a+b,0)>1.12*early.reduce((a,b)=>a+b,0))return null;
+ return {median:med,lo:tail[0],hi:tail.at(-1)};
+}
+let customParsed=parseCustom(CUSTOM_DEFAULT),customParams=Object.create(null),customCache=null;
+function defaultParam(){return {value:1,min:-5,max:5}}
+for(let name of customParsed.params)customParams[name]=defaultParam();
+function invalidateCustom(){customCache=null}
+function currentCustomCoeffs(a){if(customCache&&customCache.a===a){if(customCache.error)throw Error(customCache.error);return customCache.c}
+ try{let c=customCoefficients(customParsed.ast,a,customParams);customCache={a,c};return c}catch(e){customCache={a,error:e.message};throw e}}
+function customScalar(x){let v=scalar(customParsed.ast,x,customParams);return Number.isFinite(v)?v:NaN}
+function setCustomExpression(source){let p=parseCustom(source),next=Object.create(null);for(let name of p.params)next[name]=customParams[name]||defaultParam();customParsed=p;customParams=next;invalidateCustom();functions.custom.name=p.source}
+function buildParamControls(){
+ const box=$("paramControls");box.replaceChildren();
+ for(let name of customParsed.params){let p=customParams[name],field=document.createElement("div");field.className="param-field";
+ const title=document.createElement("label");title.textContent=(Object.hasOwn(greek,name)?greek[name]+" ("+name+")":name);
+ let slider=document.createElement("input");slider.type="range";slider.id="param-slider-"+name;title.htmlFor=slider.id;slider.min=p.min;slider.max=p.max;slider.step="any";slider.value=p.value;slider.setAttribute("aria-label","Parameter "+name);
+ let numeric=document.createElement("input");numeric.type="number";numeric.step="any";numeric.value=p.value;numeric.setAttribute("aria-label",name+" value");
+ const row=document.createElement("div");row.className="param-row";row.append(slider,numeric);
+ const det=document.createElement("details");det.className="param-range";const sum=document.createElement("summary");sum.textContent="Slider range";det.append(sum);
+ const ranges=document.createElement("div");ranges.className="param-row";let lo=document.createElement("input"),hi=document.createElement("input");for(let [el,val,lab] of [[lo,p.min,"Minimum"],[hi,p.max,"Maximum"]]){el.type="number";el.step="any";el.value=val;el.setAttribute("aria-label",name+" "+lab)}ranges.append(lo,hi);det.append(ranges);field.append(title,row,det);box.append(field);
+ function refresh(v){p.value=v;numeric.value=+v.toPrecision(10);slider.value=v;invalidateCustom();render()}
+ slider.oninput=()=>refresh(Number(slider.value));numeric.onchange=()=>{let v=Number(numeric.value);if(numeric.value===""||!Number.isFinite(v)||Math.abs(v)>1e6){numeric.value=p.value;return}if(v<p.min){p.min=v;lo.value=v;slider.min=v}if(v>p.max){p.max=v;hi.value=v;slider.max=v}refresh(v)};
+ function rangeChange(){let l=Number(lo.value),r=Number(hi.value);if(lo.value===""||hi.value===""||!Number.isFinite(l)||!Number.isFinite(r)||r<=l||Math.abs(l)>1e6||Math.abs(r)>1e6){lo.value=p.min;hi.value=p.max;return}p.min=l;p.max=r;slider.min=l;slider.max=r;refresh(Math.max(l,Math.min(r,p.value)))}
+ lo.onchange=hi.onchange=rangeChange;
+ }
+ $("parameterHelp").hidden=customParsed.params.length===0;
+}
+function applyCustom(){
+ try{setCustomExpression($("customExpr").value);buildParamControls();$("customStatus").textContent="Expression applied."; $("customStatus").classList.remove("bad");render()}
+ catch(e){$("customStatus").textContent=e.message+" Previous applied expression is unchanged.";$("customStatus").classList.add("bad")}
+}
+function resetCustom(){customParams=Object.create(null);setCustomExpression(CUSTOM_DEFAULT);$("customExpr").value=CUSTOM_DEFAULT;$("customStatus").textContent="";$("customStatus").classList.remove("bad");buildParamControls()}
+
+functions.custom={name:customParsed.source,f:customScalar,seq:currentCustomCoeffs,R:()=>NaN,min:-10,max:10,h:1,span:3,n:2,hint:"Enter an expression and adjust its parameters. Taylor coefficients use automatic differentiation, not finite differences.",custom:true};
+let state={key:"cos",a:0,n:2,span:4,h:1.5,errorMode:"distance",timer:null,tab:"explore"};
+function fmt(x,d=5){if(!Number.isFinite(x))return "undefined";if(x===0)return "0";if(Math.abs(x)>=1e5||Math.abs(x)<1e-4)return x.toExponential(Math.min(d-1,4)).replace("e+","e");return Number(x.toPrecision(d)).toString().replace("-","−")}
+function poly(c,n,h){let y=c[n];for(let k=n-1;k>=0;k--)y=y*h+c[k];return y}
+function coeffs(f,a){return f.seq?f.seq(a):Array.from({length:N+1},(_,k)=>f.c(a,k))}
+function firstOmitted(c,n){for(let k=n+1;k<c.length;k++)if(Number.isFinite(c[k])&&c[k]!==0)return k;return null}
+function textPoly(c,n,a){let parts=[],base=a===0?"x":a<0?"(x + "+fmt(-a,4)+")":"(x − "+fmt(a,4)+")";for(let k=0;k<=n;k++){let v=c[k];if(!v)continue;let abs=Math.abs(v),mag=k===0||abs!==1?fmt(abs,5):"",term=mag+(k&&mag?"·":"")+(k?base:"")+(k>1?"<sup>"+k+"</sup>":"");parts.push((parts.length?(v<0?" − ":" + "):(v<0?"−":""))+term)}return parts.join("")||"0"}
+function setValue(id,v){$(id).value=v}
+function loadPreset(key){stop();const f=functions[key];$("customControls").hidden=key!=="custom";$("customCenterBox").hidden=key!=="custom";$("customFormula").hidden=key!=="custom";$("radius").disabled=key==="custom";if(key==="custom"){$("customCenterNumber").value=0;buildParamControls()}state.key=key;state.a=0;state.n=f.n;state.span=f.span;state.h=f.h;state.errorMode=key==="rational"?"order":"distance";$("func").value=key;$("center").min=f.min;$("center").max=f.max;$("center").disabled=!!f.flat;$("center").step=key==="custom"?"any":".05";setValue("center",0);setValue("order",state.n);setValue("span",state.span);syncProbe();render()}
+function syncProbe(){state.h=Math.max(-state.span,Math.min(state.span,state.h));$("probe").min=-state.span;$("probe").max=state.span;setValue("probe",state.h);state.h=Number($("probe").value)}
+function updateOrder(n){state.n=Math.min(18,Math.max(0,n));setValue("order",state.n);render()}
+function stop(){if(state.timer){clearInterval(state.timer);state.timer=null}$("play").textContent="▶ Build"}
+function togglePlay(){if(state.timer){stop();return}updateOrder(0);$("play").textContent="Ⅱ Pause";state.timer=setInterval(()=>{if(state.n>=18){stop();return}updateOrder(state.n+1);if(state.n>=18)stop()},650)}
+function tab(id){stop();state.tab=id;for(const k of tabs){$(k).hidden=k!==id;$("tab-"+k).setAttribute("aria-selected",k===id);$("tab-"+k).tabIndex=k===id?0:-1}if(id==="explore")render();if(id==="area")renderArea();if(id==="asymptotic")renderAsy();if(id==="multi")renderMulti();if(id==="predict")renderQuiz()}
+function canvas(id){const el=$(id),box=el.getBoundingClientRect(),w=Math.max(1,box.width),h=Math.max(1,box.height),d=Math.min(3,window.devicePixelRatio||1);if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}const ctx=el.getContext("2d");ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);return {el,ctx,w,h}}
+function ticks(lo,hi,count){let step=(hi-lo)/count,p=10**Math.floor(Math.log10(step)),m=step/p;step=(m<=1?1:m<=2?2:m<=5?5:10)*p;let out=[];for(let x=Math.ceil((lo-1e-10*step)/step)*step;x<=hi+1e-10*step;x+=step)out.push(Math.abs(x)<1e-10*step?0:x);return out}
+function plotFrame(cv,xlo,xhi,ylo,yhi,xlabel,ylabel,opts={}){const {ctx,w,h}=cv,L=opts.L||57,R=14,T=16,B=43,W=Math.max(1,w-L-R),H=Math.max(1,h-T-B),X=x=>L+(x-xlo)/(xhi-xlo)*W,Y=y=>T+((yhi-y)/(yhi-ylo))*H;ctx.font="12px system-ui";ctx.fillStyle="#fff";ctx.fillRect(L,T,W,H);const xt=opts.xt||ticks(xlo,xhi,6),yt=opts.yt||ticks(ylo,yhi,5);
+for(let x of xt){const px=X(x);ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,T);ctx.lineTo(px,T+H);ctx.stroke();ctx.fillStyle=C.ink;ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText(opts.xfmt?opts.xfmt(x):fmt(x,3),px,T+H+6)}
+for(let y of yt){const py=Y(y);ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(L+W,py);ctx.stroke();ctx.fillStyle=C.ink;ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(opts.yfmt?opts.yfmt(y):fmt(y,3),L-7,py)}
+ctx.strokeStyle=C.axis;ctx.strokeRect(L,T,W,H);ctx.fillStyle=C.ink;ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillText(xlabel,L+W/2,h-2);ctx.save();ctx.translate(11,T+H/2);ctx.rotate(-PI/2);ctx.textBaseline="top";ctx.fillText(ylabel,0,0);ctx.restore();return {X,Y,L,R,T,B,W,H,xlo,xhi,ylo,yhi,ctx,w,h}}
+function clip(p){p.ctx.save();p.ctx.beginPath();p.ctx.rect(p.L,p.T,p.W,p.H);p.ctx.clip()}
+function line(p,x1,y1,x2,y2,color,width=1,dash=[]){if(![x1,x2,y1,y2].every(Number.isFinite))return;let c=p.ctx;c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.beginPath();c.moveTo(p.X(x1),p.Y(y1));c.lineTo(p.X(x2),p.Y(y2));c.stroke();c.setLineDash([])}
+function dot(p,x,y,color,r=4){if(!Number.isFinite(x)||!Number.isFinite(y))return;let c=p.ctx;c.beginPath();c.arc(p.X(x),p.Y(y),r,0,2*PI);c.fillStyle=color;c.fill();c.strokeStyle="#fff";c.lineWidth=1.4;c.stroke()}
+function curve(p,fn,color,width=2.5,dash=[],pole=null){let c=p.ctx;c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);let started=false,prevX,prevY;for(let j=0;j<=Math.max(450,p.W);j++){let x=p.xlo+(p.xhi-p.xlo)*j/Math.max(450,p.W),y=fn(x);if(!Number.isFinite(y)){started=false;continue}if(pole!==null&&prevX<pole&&x>=pole)started=false;
+ // Break apparent jumps across unsampled poles rather than drawing a vertical bridge.
+ if(started&&Math.sign(y)!==Math.sign(prevY)&&Math.abs(p.Y(y)-p.Y(prevY))>2*p.H)started=false;let py=Math.max(-1e6,Math.min(1e6,p.Y(y)));if(!started)c.moveTo(p.X(x),py);else c.lineTo(p.X(x),py);started=true;prevX=x;prevY=y}c.stroke();c.setLineDash([])}
+function polygon(p,pts,fill){let c=p.ctx;c.beginPath();pts.forEach(([x,y],j)=>j?c.lineTo(p.X(x),p.Y(y)):c.moveTo(p.X(x),p.Y(y)));c.closePath();c.fillStyle=fill;c.fill()}
+function shade(p,xlo,xhi,color){if(xhi<=xlo)return;const c=p.ctx;c.fillStyle=color;c.fillRect(p.X(xlo),p.T,p.X(xhi)-p.X(xlo),p.H)}
+let mainFrame=null;
+function renderMain(f,c){const {a,n,span,h}=state,xlo=a-span,xhi=a+span,x=a+h;let vals=[];for(let i=0;i<=500;i++){let v=f.f(xlo+2*span*i/500);if(Number.isFinite(v))vals.push(v)}vals.sort((u,v)=>u-v);let ylo=vals[Math.floor(vals.length*.015)]??-1,yhi=vals[Math.floor(vals.length*.985)]??1;if($("correction").checked){ylo=Math.min(0,ylo);yhi=Math.max(0,yhi)}ylo=Math.max(-1e300,Math.min(1e300,ylo));yhi=Math.max(-1e300,Math.min(1e300,yhi));let yspan=Math.max(1e-9,1e-6*Math.max(Math.abs(ylo),Math.abs(yhi)),yhi-ylo);ylo-=.16*yspan;yhi+=.16*yspan;if(f.pole!==undefined){ylo=Math.max(ylo,-10);yhi=Math.min(yhi,10)}let p=plotFrame(canvas("mainPlot"),xlo,xhi,ylo,yhi,"x","f(x), Pₙ(x)");mainFrame=p;clip(p);
+let R=f.R(a);if($("radius").checked&&Number.isFinite(R)){shade(p,xlo,Math.min(xhi,a-R),"#e6edf2a6");shade(p,Math.max(xlo,a+R),xhi,"#e6edf2a6");for(let r of [a-R,a+R])if(r>=xlo&&r<=xhi)line(p,r,ylo,r,yhi,C.gray,1.5,[5,5])}
+if(ylo<0&&yhi>0)line(p,xlo,0,xhi,0,C.axis);line(p,a,ylo,a,yhi,C.teal,1.6,[4,5]);
+if($("previous").checked&&n>0)curve(p,z=>poly(c,n-1,z-a),C.gray,1.8,[6,5]);
+if($("correction").checked)curve(p,z=>c[n]*(z-a)**n,C.purple,1.9,[4,4]);
+curve(p,f.f,C.blue,3,[],f.pole??null);curve(p,z=>poly(c,n,z-a),C.orange,3);let fv=f.f(x),pv=poly(c,n,h);line(p,x,ylo,x,yhi,"#99a8b0",1,[3,4]);if($("gap").checked)line(p,x,fv,x,pv,C.teal,3);dot(p,x,fv,C.blue,5);dot(p,x,pv,C.orange,5);dot(p,a,f.f(a),C.teal,5);p.ctx.restore();
+p.ctx.fillStyle=C.teal;p.ctx.font="bold 12px system-ui";p.ctx.textAlign="center";p.ctx.textBaseline="top";p.ctx.fillText("a",p.X(a),p.T+3);
+$("mainPlot").setAttribute("aria-label",`Graph of ${f.name} and order ${n} Taylor polynomial about ${fmt(a)}. At x=${fmt(x)}, exact value ${fmt(fv)}, approximation ${fmt(pv)}.`);
+}
+function errAt(f,c,n,a,h){let v=f.f(a+h),q=poly(c,n,h);if(!Number.isFinite(v)||!Number.isFinite(q))return NaN;let e=Math.abs(v-q),floor=32*Number.EPSILON*Math.max(Math.abs(v),Math.abs(q),Math.abs(c[0]),1e-300);return e>floor?e:NaN}
+const log10=x=>Math.log10(x),exp10=x=>10**x;
+function logLabel(x){return "10"+String(x).split("").map(s=>({"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"}[s]||s)).join("")}
+function renderError(f,c){const {a,n,h,span}=state,mode=state.errorMode,orderMode=mode==="order";$("lepageControls").hidden=mode!=="lepage";$("lepageBtn").setAttribute("aria-pressed",mode==="lepage");if(mode==="lepage"){$("distanceBtn").setAttribute("aria-pressed",false);$("orderBtn").setAttribute("aria-pressed",false);renderLepage(f,c);return}$("distanceBtn").setAttribute("aria-pressed",!orderMode);$("orderBtn").setAttribute("aria-pressed",orderMode);let xlo=orderMode?0:Math.floor(log10(span))-4,xhi=orderMode?18:log10(span),series=[],all=[];
+if(orderMode){series=[{color:C.orange,points:Array.from({length:19},(_,k)=>[k,log10(errAt(f,c,k,a,h))])}];$("errorLegend").innerHTML='<span><i class="swatch" style="border-color:var(--orange)"></i>At selected probe</span>'}
+else{let grid=Array.from({length:240},(_,i)=>xlo+(xhi-xlo)*i/239);series=[{color:C.orange,points:grid.map(q=>[q,log10(errAt(f,c,n,a,exp10(q)))])},{color:C.blue,dash:[5,4],points:grid.map(q=>[q,log10(errAt(f,c,n,a,-exp10(q)))])}];$("errorLegend").innerHTML='<span><i class="swatch" style="border-color:var(--orange)"></i>h &gt; 0</span><span><i class="swatch dash" style="border-color:var(--blue)"></i>h &lt; 0</span>';let m=firstOmitted(c,n);if(m!==null&&!f.flat){let intercept=log10(Math.abs(c[m]));series.push({color:C.teal,dash:[2,4],reference:true,points:grid.filter(q=>q<=Math.min(xhi,log10(Math.min(span, .35*(Number.isFinite(f.R(a))?f.R(a):1))))).map(q=>[q,intercept+m*q])});$("errorLegend").innerHTML+='<span><i class="swatch dash" style="border-color:var(--teal)"></i>Leading omitted term</span>'}}
+for(let s of series)if(!s.reference)for(let [x,y] of s.points)if(Number.isFinite(y))all.push(y);
+let ylo=all.length?Math.max(-300,Math.floor(Math.min(...all))):-15,yhi=all.length?Math.ceil(Math.max(...all)):0;if(yhi-ylo<3){ylo=yhi-3}let step=Math.max(1,Math.ceil((yhi-ylo)/6)),yt=[];for(let j=Math.ceil(ylo/step)*step;j<=yhi;j+=step)yt.push(j);let xt=orderMode?[0,3,6,9,12,15,18]:Array.from({length:Math.floor(xhi)-Math.ceil(xlo)+1},(_,i)=>Math.ceil(xlo)+i);let p=plotFrame(canvas("errorPlot"),xlo,xhi,ylo,yhi,orderMode?"truncation order n":"distance |h| (log scale)","absolute error",{xt,yt,xfmt:orderMode?x=>x:logLabel,yfmt:logLabel,L:60});clip(p);for(let s of series){for(let j=1;j<s.points.length;j++){let [x1,y1]=s.points[j-1],[x2,y2]=s.points[j];line(p,x1,y1,x2,y2,s.color,s.reference?1.6:2.3,s.dash||[])}if(orderMode)for(let [q,y] of s.points)dot(p,q,y,s.color,q===n?5:2.7)}
+let probeX=orderMode?n:log10(Math.abs(h));if(Number.isFinite(probeX)&&probeX>=xlo&&probeX<=xhi){line(p,probeX,ylo,probeX,yhi,C.gray,1,[4,4]);dot(p,probeX,log10(errAt(f,c,n,a,h)),h<0&&!orderMode?C.blue:C.orange,5)}if(!orderMode&&Number.isFinite(f.R(a))){let r=log10(f.R(a));if(r>=xlo&&r<=xhi)line(p,r,ylo,r,yhi,C.gray,1.6,[5,5])}p.ctx.restore();if(!all.length){p.ctx.fillStyle=C.muted||C.ink;p.ctx.textAlign="center";p.ctx.font="13px system-ui";p.ctx.fillText("No resolved nonzero errors in this view",p.L+p.W/2,p.T+p.H/2)}
+let m=firstOmitted(c,n);$("errorExplain").textContent=orderMode?"Each dot uses the same probe x. Declining errors indicate improving finite-order accuracy; a plateau or growth can signal numerical limits or nonconvergence. Exact or roundoff-limited errors are omitted.":f.flat?"The error falls faster than any fixed power as |h| approaches zero. No leading nonzero Taylor term exists.":"On a log-log plot a power law |h|ᵐ is a straight line. "+(m===null?"No omitted nonzero coefficient found.":"The first omitted nonzero coefficient here has m = "+m+".")+" Points below numerical resolution are omitted. Cancellation and roundoff can affect very small errors.";
+}
+function render(){if(state.tab!=="explore")return;let f=functions[state.key],{a,n,h,span}=state,c,problem="";
+try{c=coeffs(f,a)}catch(err){problem=err.message;c=Array(N+1).fill(NaN)}
+let R=f.R(a),x=a+h,fv=f.f(x),pv=poly(c,n,h),e=Math.abs(fv-pv),m=firstOmitted(c,n);$("centerOut").textContent=fmt(a);$("amin").textContent=fmt(f.min);$("amax").textContent=fmt(f.max);$("orderOut").textContent=n;$("spanOut").textContent=fmt(span);$("probeOut").textContent=fmt(h);$("hmin").textContent=fmt(-span);$("hmax").textContent=fmt(span);$("funcHint").textContent=f.hint;
+if(f.custom){$("customFormula").innerHTML="f(x) = "+mathHTML(customParsed.ast);$("customCenterNumber").value=a}
+$("poly").innerHTML=problem?"Taylor polynomial unavailable at this expansion point.":"P<sub>"+n+"</sub>(x) = "+textPoly(c,n,a);$("match").textContent=n===0?"Matches the function's value at a.":"Matches f and its first "+n+" derivative"+(n===1?"":"s")+" at a (some coefficients may vanish).";if(problem)$("match").textContent="Move the expansion point or change the parameters to obtain a regular local expansion.";$("xVal").textContent=fmt(x);$("fVal").textContent=fmt(fv);$("pVal").textContent=fmt(pv);$("eVal").textContent=fmt(e);
+let rel=Number.isFinite(fv)&&fv!==0?100*e/Math.abs(fv):NaN;$("errorInfo").textContent=(Number.isFinite(e)?(Number.isFinite(rel)?"Relative error: "+fmt(rel,4)+"%.":"Relative error undefined at f(x)=0."):"The exact function is undefined at the selected probe.")+(m!==null?"  First omitted term: "+fmt(c[m],4)+" · h^"+m+".":"");
+if(problem)$("errorInfo").textContent=problem;
+let I=$("interpret");I.classList.toggle("warn",f.flat||Math.abs(h)>=R);I.innerHTML=f.flat?"<strong>Nonanalytic at a = 0.</strong> The Taylor series is zero everywhere, although the function is not.":Number.isFinite(R)?"<strong>Radius R = "+fmt(R,4)+".</strong> "+f.why+" "+(Math.abs(h)<R?"The probe is inside |h| &lt; R, where the series converges to f.":Math.abs(Math.abs(h)-R)<1e-9?"The probe is on the boundary; convergence must be checked separately.":"The probe is outside |h| &lt; R, where the Taylor series diverges."):"<strong>Radius R = ∞.</strong> The series converges to the exact function for every real x; finite-order error can still be large.";
+if(f.custom){
+ let estimate=problem?null:radiusEstimate(c);I.classList.toggle("warn",!!problem||!Number.isFinite(fv));
+ I.innerHTML="<strong>Custom function.</strong> ";
+ if(problem){I.append(document.createTextNode(problem))}
+ else{I.append(document.createTextNode(estimate?"Heuristic coefficient-ratio scale ≈ "+fmt(estimate.median,4)+" (recent estimates "+fmt(estimate.lo,3)+"–"+fmt(estimate.hi,3)+"). This is a finite-order estimate, not a proven convergence radius.":"No reliable radius estimate from the available coefficients. The series may be finite, entire, or have a finite radius."));
+ if(containsAbs(customParsed.ast))I.append(document.createTextNode(" The presence of abs can introduce cusps: a local Taylor series need not reproduce the function across a cusp."));
+ if(!Number.isFinite(fv))I.append(document.createTextNode(" Exact function undefined or out of numerical range at the probe."));
+ }
+}
+$("prevLegend").hidden=!!problem||!$("previous").checked||n===0;$("termLegend").hidden=!!problem||!$("correction").checked;$("radiusLegend").hidden=!$("radius").checked||!Number.isFinite(R);
+$("prevTerm").disabled=!!problem||n===0;$("nextTerm").disabled=!!problem||n===18;$("play").disabled=!!problem;$("order").disabled=!!problem;if(problem)stop();
+let rows=[];for(let k=0;k<=Math.max(5,n+1);k++){let isZero=c[k]===0,cl=k===n?"current":k>n?"future":isZero?"zero":"";rows.push('<tr class="'+cl+'"><td>'+k+(k===n?" ←":"")+'</td><td>'+fmt(c[k]*factorial[k],4)+'</td><td>'+fmt(c[k],4)+'</td><td>'+fmt(c[k]*h**k,4)+'</td><td>'+fmt(poly(c,k,h),5)+'</td></tr>')}$("terms").innerHTML=problem?'<tr><td colspan="5" style="text-align:left">Coefficients unavailable.</td></tr>':rows.join("");let current=$("terms").querySelector(".current"),box=$("tablebox");if(current){if(current.offsetTop<box.scrollTop+32)box.scrollTop=Math.max(0,current.offsetTop-40);else if(current.offsetTop+current.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=current.offsetTop+current.offsetHeight-box.clientHeight}
+$("termInfo").textContent=c[n]===0?"Order "+n+" adds zero: "+(n===0?"the constant approximation is zero.":"this partial sum is unchanged from the preceding order."):"Order "+n+" adds "+fmt(c[n]*h**n,5)+" at the probe. Rows below the selected order are previews.";
+if(problem)$("termInfo").textContent="No Taylor coefficients calculated at the current center.";
+renderMain(f,c);renderError(f,c);if(problem)$("errorExplain").textContent="Error diagnostics require a valid Taylor polynomial at the chosen center."}
+const integrands={exp:{g:Math.exp,d:Math.exp,F:Math.exp},sin:{g:Math.sin,d:Math.cos,F:x=>-Math.cos(x)},linear:{g:x=>1+x,d:()=>1,F:x=>x+x*x/2}};
+function renderArea(){if(state.tab!=="area")return;let a=Number($("areaA").value),h=Number($("areaH").value),b=a+h,mode=Number($("areaOrder").value),{g,d,F}=integrands[$("areaFunc").value],ga=g(a),da=d(a),rect=ga*h,tri=da*h*h/2,exact=F(b)-F(a),approx=rect+(mode===2?tri:0),q=x=>ga+(mode===2?da*(x-a):0);$("areaAOut").textContent=fmt(a);$("areaHOut").textContent=fmt(h);$("areaExact").textContent=fmt(exact);$("areaRect").textContent=fmt(rect);$("areaTri").textContent=mode===2?fmt(tri):"not included";$("areaErr").textContent=fmt(Math.abs(exact-approx));$("areaCalc").textContent="Selected approximation = "+fmt(approx)+".  g(a) = "+fmt(ga)+", g′(a) = "+fmt(da)+".";
+let xlo=Math.max(-.3,a-.3*h-.12),xhi=b+.3*h+.12,values=[0,ga,q(b)];for(let i=0;i<=100;i++)values.push(g(xlo+(xhi-xlo)*i/100));let ylo=Math.min(...values),yhi=Math.max(...values),pad=.15*Math.max(.2,yhi-ylo);ylo-=pad;yhi+=pad;let p=plotFrame(canvas("areaPlot"),xlo,xhi,ylo,yhi,"x","g(x)");clip(p);polygon(p,[[a,0],[a,ga],[b,ga],[b,0]],"#cce0ee");if(mode===2)polygon(p,[[a,ga],[b,ga],[b,q(b)]],"#9dd8ce");let pts=[];for(let i=0;i<=200;i++){let x=a+h*i/200;pts.push([x,g(x)])}for(let i=200;i>=0;i--){let x=a+h*i/200;pts.push([x,q(x)])}polygon(p,pts,"#f5c6a6b8");line(p,xlo,0,xhi,0,C.axis);line(p,a,0,a,ga,C.teal,1.5,[4,4]);line(p,b,0,b,g(b),C.teal,1.5,[4,4]);curve(p,g,C.blue,3);line(p,a,q(a),b,q(b),C.orange,2.5,[6,4]);dot(p,a,ga,C.teal,4);dot(p,b,g(b),C.blue,4);p.ctx.restore();let co=p.ctx;co.fillStyle=C.teal;co.font="bold 13px system-ui";co.textAlign="center";co.textBaseline="bottom";co.fillText("a",p.X(a),p.Y(0)-3);co.fillText("a + h",p.X(b),p.Y(0)-3);if(h>.4){co.textBaseline="top";co.fillText("h",p.X(a+h/2),p.Y(0)+7)}$("areaPlot").setAttribute("aria-label","Area from a="+fmt(a)+" to a+h="+fmt(b)+". Rectangle "+fmt(rect)+", "+(mode===2?"signed triangle "+fmt(tri)+", ":"")+"exact area "+fmt(exact)+".");}
+// Extended experiments: multi-order scaling, divergent asymptotic expansion,
+// exact two-variable derivatives, and prediction-first practice.
+const tabs=["explore","area","physics","asymptotic","multi","predict"];
+const lepageColors=["#1e6eab","#b75222","#168170","#8254a0","#a68b0d","#4e6674","#bf4775","#5b8629"];
+let lepageOrders=new Set([0,1,2,4,6]),lepageSide=1;
+function initLepage(){let box=$("lepageOrders");box.replaceChildren();for(let n=0;n<=18;n++){let lab=document.createElement("label"),inp=document.createElement("input");inp.type="checkbox";inp.value=n;inp.checked=lepageOrders.has(n);inp.setAttribute("aria-label","Compare truncation order "+n);inp.onchange=()=>{if(inp.checked){if(lepageOrders.size>=8){inp.checked=false;$("lepageInfo").textContent="Select up to eight orders at a time for a readable plot.";return}lepageOrders.add(n)}else lepageOrders.delete(n);render()};lab.append(inp,document.createTextNode(String(n)));box.append(lab)}}
+function renderLepage(f,c){
+ let {a,span,h}=state,side=Number($("lepageSide").value)||1,orders=[...lepageOrders].sort((a,b)=>a-b),xlo=Math.floor(log10(span))-4,xhi=log10(span),grid=Array.from({length:250},(_,i)=>xlo+(xhi-xlo)*i/249),series=[],ys=[];
+ for(let [idx,n] of orders.entries()){let m=firstOmitted(c,n),color=lepageColors[idx],pts=grid.map(q=>[q,log10(errAt(f,c,n,a,side*exp10(q)))]);for(let [x,y] of pts)if(Number.isFinite(y))ys.push(y);series.push({n,m,color,pts,dash:idx<4?[]:[5,4]})}
+ let ylo=ys.length?Math.floor(Math.min(...ys)):-15,yhi=ys.length?Math.ceil(Math.max(...ys)):0;if(yhi-ylo<3)ylo=yhi-3;let step=Math.max(1,Math.ceil((yhi-ylo)/6)),yt=[];for(let y=Math.ceil(ylo/step)*step;y<=yhi;y+=step)yt.push(y);let xt=Array.from({length:Math.max(0,Math.floor(xhi)-Math.ceil(xlo)+1)},(_,i)=>Math.ceil(xlo)+i);
+ let p=plotFrame(canvas("errorPlot"),xlo,xhi,ylo,yhi,"distance |h| (log scale)","absolute error",{xt,yt,xfmt:logLabel,yfmt:logLabel,L:60});clip(p);
+ for(let s of series){for(let j=1;j<s.pts.length;j++)line(p,...s.pts[j-1],...s.pts[j],s.color,2.2,s.dash);
+ // Leading omitted term reference, dotted, within a local window.
+ if(s.m!==null&&$("lepageRef").checked){let xmax=Math.min(xhi,log10(Math.min(span,.35*(Number.isFinite(f.R(a))?f.R(a):1)))),b=log10(Math.abs(c[s.m]));if(xmax>xlo)line(p,xlo,b+s.m*xlo,xmax,b+s.m*xmax,s.color,1.1,[2,4])}}
+ let R=f.R(a);if(Number.isFinite(R)){let r=log10(R);if(r>=xlo&&r<=xhi)line(p,r,ylo,r,yhi,C.gray,1.5,[5,5])}let probe=log10(Math.abs(h));if(Math.sign(h)===side&&Number.isFinite(probe)&&probe>=xlo&&probe<=xhi)line(p,probe,ylo,probe,yhi,C.gray,1,[4,4]);p.ctx.restore();
+ $("errorLegend").innerHTML=series.map(s=>'<span><i class="swatch '+(s.dash.length?'dash':'')+'" style="border-color:'+s.color+'"></i>n='+s.n+' · '+(s.m===null?'m unknown':'slope '+s.m)+'</span>').join("");
+ $("lepageInfo").textContent="Compare up to eight orders. Coincident curves can occur when a Taylor coefficient vanishes (e.g. cosine at a=0). Dotted reference segments, if enabled, show the leading omitted nonzero term.";
+ $("errorExplain").textContent=ys.length?"The slope of each resolved local log-log error curve approaches the leading omitted power m, when it exists. Exact or roundoff-limited errors are omitted; outside a convergence radius, local power counting need not persist.":"No resolved nonzero errors for the selected orders, side, and domain. Select different orders or move the center.";
+}
+// F(g)= integral e^-t/(1+gt) dt. Rewrite the exact remainder as
+// E_n=int e^-t (gt)^(n+1)/(1+gt) dt to avoid cancellation.
+// Composite Simpson rule on [0,160] resolves the full gamma-like peak for n<=36.
+let asyCache=null;
+function asymptoticData(g){
+ if(asyCache&&asyCache.g===g)return asyCache;
+ const max=36,steps=6400,dt=160/steps,integrals=Array(max+2).fill(0);
+ for(let j=0;j<=steps;j++){let t=j*dt,w=(j===0||j===steps?1:j%2?4:2)*dt/3,base=Math.exp(-t)*w/(1+g*t),power=1;for(let k=0;k<=max+1;k++){integrals[k]+=base*power;power*=g*t}}
+ let term=1,sum=0,rows=[];for(let n=0;n<=max;n++){sum+=term;let next=-term*(n+1)*g;rows.push({n,sum,error:integrals[n+1],term:Math.abs(next),geo:g**(n+1)/(1+g)});term=next}
+ let best=rows.reduce((a,b)=>b.error<a.error?b:a);
+ return asyCache={g,exact:integrals[0],rows,best:best.n};
+}
+function renderAsy(){
+ if(state.tab!=="asymptotic")return;
+ let g=Number($("asyG").value),n=Number($("asyN").value),d=asymptoticData(g),row=d.rows[n],geo=$("asyCompare").checked,term=$("asyTerm").checked;
+ $("asyGOut").textContent=fmt(g,3);$("asyNOut").textContent=n;$("asyExact").textContent=fmt(d.exact,7);$("asySum").textContent=fmt(row.sum,7);$("asyErr").textContent=fmt(row.error,5);$("asyOpt").textContent=d.best;
+ $("asyPrev").disabled=n===0;$("asyNext").disabled=n===36;$("asyGeoLegend").hidden=!geo;$("asyTermLegend").hidden=!term;
+ $("asyNotice").innerHTML="<strong>"+(n===d.best?"At optimal truncation.":n<d.best?"Before optimal truncation.":"Beyond optimal truncation.")+"</strong> Best sampled order n = "+d.best+". The smallest term is around k ≈ 1/g = "+fmt(1/g,3)+".";
+ $("asyDetail").textContent="First omitted term magnitude: "+fmt(row.term,5)+". Geometric-series error at this order: "+fmt(row.geo,5)+". The asymptotic remainder is evaluated by quadrature; the geometric error is exact.";
+ let series=[{key:"error",color:C.orange,dash:[]}];if(geo)series.push({key:"geo",color:C.blue,dash:[]});if(term)series.push({key:"term",color:C.teal,dash:[5,4]});
+ let ys=series.flatMap(s=>d.rows.map(r=>log10(r[s.key]))),lo=Math.floor(Math.min(...ys)),hi=Math.ceil(Math.max(...ys));if(hi-lo<3)lo=hi-3;let step=Math.max(1,Math.ceil((hi-lo)/7)),yt=[];for(let j=Math.ceil(lo/step)*step;j<=hi;j+=step)yt.push(j);
+ let p=plotFrame(canvas("asyPlot"),0,36,lo,hi,"truncation order n","absolute error / term magnitude",{xt:[0,6,12,18,24,30,36],yt,yfmt:logLabel,L:63});clip(p);
+ line(p,d.best,lo,d.best,hi,C.purple,1.5,[5,4]);line(p,n,lo,n,hi,C.gray,1,[3,4]);for(let s of series){for(let j=1;j<d.rows.length;j++)line(p,j-1,log10(d.rows[j-1][s.key]),j,log10(d.rows[j][s.key]),s.color,2.5,s.dash);for(let r of d.rows)dot(p,r.n,log10(r[s.key]),s.color,r.n===n?4.5:2.1)}dot(p,d.best,log10(d.rows[d.best].error),C.purple,5);p.ctx.restore();
+ $("asyPlot").setAttribute("aria-label","Log error versus order for g="+g+". Optimal sampled truncation "+d.best+", current error "+fmt(row.error)+".");
+}
+// Analytic two-variable derivatives for teaching examples. k is coupling/shape parameter.
+const multiFunctions={
+ potential:{formula:"F(x,y) = ½(x² + y²) + ρxy + 0.15(x⁴ + y⁴)",label:"Coupling ρ",min:-.9,max:.9,step:.05,k:.45,
+ f:(x,y,k)=>.5*(x*x+y*y)+k*x*y+.15*(x**4+y**4),
+ jet:(x,y,k)=>({g:[x+k*y+.6*x**3,y+k*x+.6*y**3],H:[1+1.8*x*x,k,1+1.8*y*y]}),hint:"The quadratic approximation near the minimum gives coupled harmonic oscillators. The Hessian eigenvectors give the normal-mode directions (for equal masses)."},
+ likelihood:{formula:"ℓ(x,y) = −½(x² + y² + 2ρxy) − 0.12(x⁴ + y⁴)",label:"Coupling ρ",min:-.9,max:.9,step:.05,k:.6,
+ f:(x,y,k)=>-.5*(x*x+y*y+2*k*x*y)-.12*(x**4+y**4),
+ jet:(x,y,k)=>({g:[-x-k*y-.48*x**3,-y-k*x-.48*y**3],H:[-1-1.44*x*x,-k,-1-1.44*y*y]}),hint:"At the maximum, the negative Hessian is the local Gaussian precision matrix in the Laplace approximation to a density proportional to exp(ℓ). Away from the maximum, the linear term matters."},
+ banana:{formula:"F(x,y) = (1−x)² + κ(y−x²)²",label:"Valley stiffness κ",min:1,max:20,step:1,k:5,
+ f:(x,y,k)=>(1-x)**2+k*(y-x*x)**2,
+ jet:(x,y,k)=>({g:[2*(x-1)-4*k*x*(y-x*x),2*k*(y-x*x)],H:[2-4*k*y+12*k*x*x,-4*k*x,2*k]}),hint:"The curved Rosenbrock valley illustrates why a local quadratic approximation may not capture a long curved valley. Try the stationary minimum (1,1)."},
+ saddle:{formula:"F(x,y) = cos(x) − cos(y) + ρxy",label:"Coupling ρ",min:-.9,max:.9,step:.05,k:.2,
+ f:(x,y,k)=>Math.cos(x)-Math.cos(y)+k*x*y,
+ jet:(x,y,k)=>({g:[-Math.sin(x)+k*y,Math.sin(y)+k*x],H:[-Math.cos(x),k,Math.cos(y)]}),hint:"At the origin, the eigenvalues have opposite signs: one direction curves up and the other down. The stationary point is a saddle."}
+};
+function multiTaylor(fn,a,b,k){let {g,H}=fn.jet(a,b,k),v=fn.f(a,b,k),[A,B,D]=H;let t=(A+D)/2,r=Math.hypot((A-D)/2,B),theta=.5*Math.atan2(2*B,A-D);return {v,g,H,eigen:[t+r,t-r],theta,term:(dx,dy)=>[v,g[0]*dx+g[1]*dy,.5*(A*dx*dx+2*B*dx*dy+D*dy*dy)],p:(x,y,n)=>{let dx=x-a,dy=y-b;return v+(n>=1?g[0]*dx+g[1]*dy:0)+(n>=2?.5*(A*dx*dx+2*B*dx*dy+D*dy*dy):0)}}}
+let mvFrames={};
+const valueStops=[[29,66,110],[115,172,189],[245,235,200],[181,75,37]],errorStops=[[24,90,149],[247,247,242],[183,67,33]];
+function heatColor(t,stops){t=Math.min(1,Math.max(0,t));let q=t*(stops.length-1),i=Math.min(stops.length-2,Math.floor(q)),u=q-i;return "rgb("+stops[i].map((v,j)=>Math.round(v+(stops[i+1][j]-v)*u)).join(",")+")"}
+function contourSegments(v,x0,y0,x1,y1,level){let pts=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],cross=[];for(let i=0;i<4;i++){let j=(i+1)%4;if((v[i]<level)!==(v[j]<level)){let f=(level-v[i])/(v[j]-v[i]);cross.push([pts[i][0]+f*(pts[j][0]-pts[i][0]),pts[i][1]+f*(pts[j][1]-pts[i][1])])}}return cross}
+function mapPlot(id,grid,xlo,xhi,ylo,yhi,lo,hi,stops,a,b,dx,dy,jet,vectors){
+ let p=plotFrame(canvas(id),xlo,xhi,ylo,yhi,"x","y",{L:42}),ctx=p.ctx,M=grid.length-1,sx=(xhi-xlo)/M,sy=(yhi-ylo)/M;mvFrames[id]=p;clip(p);
+ for(let j=0;j<M;j++)for(let i=0;i<M;i++){let v=(grid[j][i]+grid[j][i+1]+grid[j+1][i]+grid[j+1][i+1])/4;ctx.fillStyle=heatColor((v-lo)/(hi-lo),stops);let x=p.X(xlo+i*sx),y=p.Y(ylo+(j+1)*sy);ctx.fillRect(x,y,p.W/M+.6,p.H/M+.6)}
+ // Marching squares contour segments at shared value levels.
+ ctx.strokeStyle="rgba(25,43,53,.42)";ctx.lineWidth=.8;ctx.beginPath();
+ for(let l=1;l<8;l++){let level=lo+(hi-lo)*l/8;for(let j=0;j<M;j++)for(let i=0;i<M;i++){let v=[grid[j][i],grid[j][i+1],grid[j+1][i+1],grid[j+1][i]],x=xlo+i*sx,y=ylo+j*sy,seg=contourSegments(v,x,y,x+sx,y+sy,level);for(let z=1;z<seg.length;z+=2){ctx.moveTo(p.X(seg[z-1][0]),p.Y(seg[z-1][1]));ctx.lineTo(p.X(seg[z][0]),p.Y(seg[z][1]))}}}ctx.stroke();
+ if(vectors){let len=.33*(xhi-xlo),theta=jet.theta;for(let t of [theta,theta+Math.PI/2]){let ux=Math.cos(t)*len,uy=Math.sin(t)*len;line(p,a-ux,b-uy,a+ux,b+uy,"#fff",3,[5,4]);line(p,a-ux,b-uy,a+ux,b+uy,"#212b34",1.65,[5,4])}
+ let norm=Math.hypot(...jet.g);if(norm>1e-10){let vx=jet.g[0]/norm*len*.83,vy=jet.g[1]/norm*len*.83,ang=Math.atan2(vy,vx),head=len*.2;line(p,a,b,a+vx,b+vy,"#fff",4);line(p,a,b,a+vx,b+vy,C.teal,2.5);polygon(p,[[a+vx,b+vy],[a+vx-head*Math.cos(ang-.46),b+vy-head*Math.sin(ang-.46)],[a+vx-head*Math.cos(ang+.46),b+vy-head*Math.sin(ang+.46)]],C.teal)}}
+ line(p,a,b,a+dx,b+dy,"#fff",3);line(p,a,b,a+dx,b+dy,"#263643",1.3);dot(p,a,b,"#18313f",4.6);
+ let px=p.X(a+dx),py=p.Y(b+dy);ctx.beginPath();ctx.moveTo(px,py-6);ctx.lineTo(px+6,py);ctx.lineTo(px,py+6);ctx.lineTo(px-6,py);ctx.closePath();ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle="#172b36";ctx.lineWidth=1.7;ctx.stroke();ctx.restore();
+}
+function setupMultiPreset(key){
+ let f=multiFunctions[key];$("mvFunc").value=key;$("mvK").min=f.min;$("mvK").max=f.max;$("mvK").step=f.step;$("mvK").value=f.k;
+ $("mvKLabel").firstChild.textContent=f.label+" ";$("mvAx").value=key==="banana"?1:0;$("mvAy").value=key==="banana"?1:0;$("mvOrder").value=2;renderMulti();
+}
+function renderMulti(){
+ if(state.tab!=="multi")return;
+ let key=$("mvFunc").value,fn=multiFunctions[key],k=Number($("mvK").value),a=Number($("mvAx").value),b=Number($("mvAy").value),n=Number($("mvOrder").value),sp=Number($("mvSpan").value);
+ for(let id of ["mvDx","mvDy"]){let el=$(id),v=Math.max(-sp,Math.min(sp,Number(el.value)));el.min=-sp;el.max=sp;el.value=v}
+ let dx=Number($("mvDx").value),dy=Number($("mvDy").value),j=multiTaylor(fn,a,b,k),xlo=a-sp,xhi=a+sp,ylo=b-sp,yhi=b+sp,M=38,exact=[],approx=[],err=[],vals=[],mx=0;
+ for(let iy=0;iy<=M;iy++){let er=[],ar=[],dr=[];for(let ix=0;ix<=M;ix++){let x=xlo+2*sp*ix/M,y=ylo+2*sp*iy/M,v=fn.f(x,y,k),p=j.p(x,y,n),d=v-p;er.push(v);ar.push(p);dr.push(d);vals.push(v,p);mx=Math.max(mx,Math.abs(d))}exact.push(er);approx.push(ar);err.push(dr)}
+ let lo=Math.min(...vals),hi=Math.max(...vals);if(hi-lo<1e-12){lo-=.5;hi+=.5}let scale=Math.max(mx,1e-12);
+ for(let [id,val] of [["mvK",k],["mvAx",a],["mvAy",b],["mvOrder",n],["mvSpan",sp],["mvDx",dx],["mvDy",dy]])$(id+"Out").textContent=fmt(val,4);
+ $("mvFormula").textContent=fn.formula;$("mvHint").textContent=fn.hint;$("mvApproxTitle").textContent="Approximation P"+["₀","₁","₂"][n];$("mvMin").textContent=fmt(lo,4);$("mvMax").textContent=fmt(hi,4);$("mvErrMin").textContent=fmt(-mx,4);$("mvErrMax").textContent=fmt(mx,4);
+ let vf=fn.f(a+dx,b+dy,k),vp=j.p(a+dx,b+dy,n),terms=j.term(dx,dy),[A,B,D]=j.H;
+ $("mvFVal").textContent=fmt(vf);$("mvPVal").textContent=fmt(vp);$("mvErrVal").textContent=fmt(Math.abs(vf-vp));$("mvCross").textContent=n===2?fmt(B*dx*dy):"not included";
+ $("mvGrad").textContent="("+j.g.map(v=>fmt(v,5)).join(", ")+")";for(let [id,v] of [["mvHxx",A],["mvHxy",B],["mvHyx",B],["mvHyy",D]])$(id).textContent=fmt(v,5);
+ $("mvEig").textContent=j.eigen.map(v=>fmt(v,5)).join(", ");let [e1,e2]=j.eigen,stationary=Math.hypot(...j.g)<1e-8,kind=e2>1e-8?"positive definite":e1< -1e-8?"negative definite":e1>1e-8&&e2< -1e-8?"indefinite":"degenerate or nearly singular";
+ $("mvClass").textContent="The Hessian is "+kind+". "+(stationary?(kind==="positive definite"?"Stationary local minimum.":kind==="negative definite"?"Stationary local maximum.":kind==="indefinite"?"Stationary saddle.":"Higher orders are needed to classify this stationary point."):"The gradient is nonzero, so the chosen center is not stationary.");
+ $("mvTerms").textContent="Constant "+fmt(terms[0])+"; linear "+(n>=1?fmt(terms[1]):"not included")+"; quadratic "+(n>=2?fmt(terms[2]):"not included")+".";
+ mapPlot("mvExactPlot",exact,xlo,xhi,ylo,yhi,lo,hi,valueStops,a,b,dx,dy,j,$("mvVectors").checked);mapPlot("mvApproxPlot",approx,xlo,xhi,ylo,yhi,lo,hi,valueStops,a,b,dx,dy,j,false);mapPlot("mvErrorPlot",err,xlo,xhi,ylo,yhi,-scale,scale,errorStops,a,b,dx,dy,j,false);
+ let norm=Math.hypot(dx,dy),ux=norm?dx/norm:1,uy=norm?dy/norm:0,R=sp/Math.max(Math.abs(ux),Math.abs(uy)),ff=t=>fn.f(a+t*ux,b+t*uy,k),pp=t=>j.p(a+t*ux,b+t*uy,n),vs=[];
+ for(let i=0;i<=150;i++){let t=-R+2*R*i/150;vs.push(ff(t),pp(t))}let mn=Math.min(...vs),mxs=Math.max(...vs),pad=.12*Math.max(.01,mxs-mn);let p=plotFrame(canvas("mvSlice"),-R,R,mn-pad,mxs+pad,"signed distance along h","F, P");clip(p);curve(p,ff,C.blue,2.7);curve(p,pp,C.orange,2.7);line(p,0,p.ylo,0,p.yhi,C.teal,1.4,[4,4]);line(p,norm,p.ylo,norm,p.yhi,C.gray,1,[3,4]);dot(p,norm,ff(norm),C.blue,4.5);dot(p,norm,pp(norm),C.orange,4.5);p.ctx.restore();
+}
+function multiPointer(id,e){let p=mvFrames[id];if(!p)return;let box=$(id).getBoundingClientRect(),x=p.xlo+(e.clientX-box.left-p.L)/p.W*(p.xhi-p.xlo),y=p.yhi-(e.clientY-box.top-p.T)/p.H*(p.yhi-p.ylo),sp=Number($("mvSpan").value);$("mvDx").value=Math.max(-sp,Math.min(sp,x-Number($("mvAx").value)));$("mvDy").value=Math.max(-sp,Math.min(sp,y-Number($("mvAy").value)));renderMulti()}
+const quizzes=[
+ {topic:"Symmetry and power counting",q:"For a quadratic Taylor approximation to cosine about zero, what is the leading power of the error?",formula:"cos(x) ≈ 1 − x²/2",options:["|x|²","|x|³","|x|⁴","|x|⁶"],answer:2,why:"Cosine is even: its cubic coefficient is zero. The first omitted nonzero term is +x⁴/24, so the local log-log error slope is 4.",launch:()=>{tab("explore");loadPreset("cos");updateOrder(2);state.errorMode="lepage";lepageOrders=new Set([0,1,2,3,4]);initLepage();render()}},
+ {topic:"Changing the expansion point",q:"For the first-order Taylor polynomial of exp(x) about a=1, which derivatives match at the center?",formula:"P₁(x) = e[1 + (x−1)]",options:["Only the function value","Function value and first derivative","First and second derivatives, not the value","Every derivative"],answer:1,why:"By construction, order 1 matches the value and slope at a. The second derivative of a linear polynomial is zero, unlike exp(x).",launch:()=>{tab("explore");loadPreset("exp");state.a=1;setValue("center",1);updateOrder(1)}},
+ {topic:"Radius of convergence",q:"The function 1/(1+x²) is smooth for all real x. About zero, does its Taylor series converge at x=1.3?",formula:"1/(1+x²) = 1 − x² + x⁴ − ⋯",options:["Yes, because the real function is smooth","Yes, if enough terms are kept","No, because the complex poles are distance 1 from the center","No, because the exact function is undefined there"],answer:2,why:"The complex poles at ±i give radius R=1. At x=1.3 the terms do not go to zero, even though the real function is finite.",launch:()=>{tab("explore");loadPreset("rational");state.h=1.3;syncProbe();state.errorMode="order";render()}},
+ {topic:"Truncation versus convergence",q:"At g=0.2, an asymptotic series has terms (−1)ᵏ k! gᵏ. When do their magnitudes begin increasing?",formula:"|Tₖ₊₁/Tₖ| = (k+1)g",options:["They always decrease","After the ratio crosses 1, around k=5","After k=20 exactly","They always increase"],answer:1,why:"The ratio becomes 1 at k+1=5 and exceeds 1 afterward. The smallest terms occur near k=4 and 5; optimal truncation is near this region, not at arbitrarily large order.",launch:()=>{tab("asymptotic");setValue("asyG",.2);setValue("asyN",4);renderAsy()}},
+ {topic:"Geometric factor",q:"For a linear integrand g(t)=1+t, what is the error of the rectangle-plus-triangle approximation to its integral?",formula:"ΔA ≈ g(a)h + ½ g′(a)h²",options:["Exactly zero","Order h²","Order h³ with nonzero coefficient","Independent of h but nonzero"],answer:0,why:"The integrand is already its tangent line, so the rectangle and triangle exactly cover the signed integral. Its antiderivative is quadratic.",launch:()=>{tab("area");setValue("areaFunc","linear");setValue("areaOrder",2);renderArea()}},
+ {topic:"Mixed second derivative",q:"What is the mixed quadratic term in a second-order expansion of F(x,y) about a?",formula:"P₂ = F(a) + ∇F(a)·h + ½ hᵀHh",options:["½ Hₓᵧ hₓhᵧ","Hₓᵧ hₓhᵧ","2 Hₓᵧ hₓhᵧ","Hₓₓ hₓ² + Hᵧᵧ hᵧ²"],answer:1,why:"For a smooth function the two mixed Hessian entries are equal. Their two contributions cancel the prefactor ½, giving Hₓᵧ hₓhᵧ.",launch:()=>{tab("multi");setupMultiPreset("potential");renderMulti()}},
+ {topic:"Log likelihood and local curvature",q:"At a stationary maximum of a smooth log likelihood, assume its Hessian is negative definite. What does the quadratic local approximation imply?",formula:"ℓ(a+h) ≈ ℓ(a) + ½ hᵀHh",options:["A Gaussian approximation to exp(ℓ), with precision −H","A Gaussian approximation with precision H","A saddle point","A uniform density"],answer:0,why:"Exponentiating the quadratic gives a Gaussian shape with positive definite precision −H and covariance (−H)⁻¹. This is local; non-Gaussian tails may differ.",launch:()=>{tab("multi");setupMultiPreset("likelihood");renderMulti()}},
+ {topic:"Smoothness and analyticity",q:"All derivatives of f(x)=exp(−1/x²) at x=0 (with f(0)=0) vanish. What is its Taylor series about zero?",formula:"f(0)=0, f⁽ᵏ⁾(0)=0",options:["It is divergent for all nonzero x","It equals f(x) everywhere","It is identically zero, which differs from f away from zero","It is undefined because f is discontinuous"],answer:2,why:"The function is infinitely differentiable, but nonanalytic at zero. Its Taylor series converges everywhere to zero, not to the original function except at the origin.",launch:()=>{tab("explore");loadPreset("flat")}},
+ {topic:"Stationary saddle",q:"At the origin of F(x,y)=cos(x)−cos(y), what does the Hessian tell you?",formula:"H(0,0) = diag(−1,+1)",options:["It is a local minimum","It is a local maximum","It is a stationary saddle","The Hessian is singular"],answer:2,why:"The gradient vanishes and the Hessian has eigenvalues of opposite signs. The surface increases in one principal direction and decreases in the other.",launch:()=>{tab("multi");setupMultiPreset("saddle");setValue("mvK",0);renderMulti()}},
+ {topic:"Relativistic expansion",q:"Which dimensionless parameter controls the expansion of relativistic kinetic energy T=mc²(√(1+(p/mc)²)−1)?",formula:"T/(mc²) = √(1+x) − 1",options:["p, measured in kg m/s","x = (p/mc)²","mc², measured in joules","The Taylor order alone"],answer:1,why:"The small dimensionless variable x measures the size of relativistic corrections. Around x=0 the leading term is x/2 and the next is −x²/8.",launch:()=>{tab("explore");loadPreset("sqrt");state.h=.25;syncProbe();render()}}
+];
+let quizIndex=0,quizAnswers=new Map(),quizPending=null;
+function renderQuiz(){
+ if(state.tab!=="predict")return;
+ let q=quizzes[quizIndex],submitted=quizAnswers.has(quizIndex),chosen=quizAnswers.get(quizIndex),correct=[...quizAnswers].filter(([i,v])=>v===quizzes[i].answer).length;
+ $("quizTopic").textContent=q.topic;$("quizQuestion").textContent=q.q;$("quizFormula").textContent=q.formula;$("quizCount").textContent="Question "+(quizIndex+1)+" of "+quizzes.length;$("quizScore").textContent=correct+" / "+quizAnswers.size;
+ $("quizPrevious").disabled=quizIndex===0;$("quizNext").disabled=quizIndex===quizzes.length-1;$("quizSubmit").disabled=submitted||quizPending===null;$("quizSubmit").textContent=submitted?"Prediction recorded":"Check prediction";
+ let box=$("quizOptions"),legend=document.createElement("legend");legend.className="sr-only";legend.textContent="Select a prediction";box.replaceChildren(legend);
+ for(let i=0;i<q.options.length;i++){let lab=document.createElement("label"),input=document.createElement("input");lab.className="quiz-choice"+(submitted&&i===q.answer?" correct":submitted&&i===chosen&&chosen!==q.answer?" incorrect":"");input.type="radio";input.name="quizAnswer";input.value=i;input.checked=submitted?chosen===i:quizPending===i;input.disabled=submitted;input.onchange=()=>{quizPending=i;$("quizSubmit").disabled=false};lab.append(input,document.createTextNode(q.options[i]));box.append(lab)}
+ $("quizFeedback").hidden=!submitted;$("quizLaunch").hidden=!submitted;
+ if(submitted){$("quizFeedback").classList.toggle("warn",chosen!==q.answer);$("quizFeedback").innerHTML="<strong>"+(chosen===q.answer?"Correct.":"Not quite.")+"</strong> "+q.why}
+ $("quizSummary").hidden=quizAnswers.size!==quizzes.length;$("quizSummaryText").textContent="First-attempt score: "+correct+" of "+quizzes.length+". Revisit any question or reopen the linked experiments.";
+}
+function quizMove(i){quizIndex=Math.min(quizzes.length-1,Math.max(0,i));quizPending=null;renderQuiz()}
+function resetExtensions(){
+ lepageOrders=new Set([0,1,2,4,6]);initLepage();setValue("lepageSide",1);$("lepageRef").checked=true;setValue("asyG",.2);setValue("asyN",3);$("asyCompare").checked=$("asyTerm").checked=true;setValue("mvSpan",1.65);setValue("mvDx",.9);setValue("mvDy",.65);$("mvVectors").checked=true;setupMultiPreset("potential");setValue("mvAx",.4);setValue("mvAy",-.2);quizAnswers.clear();quizIndex=0;quizPending=null;
+}
+function initExtensions(){
+ initLepage();$("lepageBtn").onclick=()=>{state.errorMode="lepage";render()};$("lepageSide").onchange=render;$("lepageRef").onchange=render;
+ for(let id of ["asyG","asyN","asyCompare","asyTerm"])$(id).addEventListener("input",renderAsy);
+ $("asyPrev").onclick=()=>{setValue("asyN",Math.max(0,Number($("asyN").value)-1));renderAsy()};
+ $("asyNext").onclick=()=>{setValue("asyN",Math.min(36,Number($("asyN").value)+1));renderAsy()};
+ $("asyBest").onclick=()=>{setValue("asyN",asymptoticData(Number($("asyG").value)).best);renderAsy()};
+ $("mvFunc").onchange=()=>setupMultiPreset($("mvFunc").value);
+ for(let id of ["mvK","mvAx","mvAy","mvOrder","mvSpan","mvDx","mvDy","mvVectors"])$(id).addEventListener("input",renderMulti);
+ for(let id of ["mvExactPlot","mvApproxPlot","mvErrorPlot"])$(id).addEventListener("pointerdown",e=>{if(e.button===0)multiPointer(id,e)});
+ $("quizPrevious").onclick=()=>quizMove(quizIndex-1);$("quizNext").onclick=()=>quizMove(quizIndex+1);$("quizReset").onclick=()=>{quizAnswers.clear();quizMove(0)};
+ $("quizForm").addEventListener("submit",e=>{e.preventDefault();if(quizPending!==null&&!quizAnswers.has(quizIndex)){quizAnswers.set(quizIndex,quizPending);renderQuiz()}});
+ $("quizLaunch").onclick=()=>{if(quizAnswers.has(quizIndex))quizzes[quizIndex].launch()};
+}
+
+initExtensions();
+$("func").addEventListener("change",()=>loadPreset($("func").value));$("center").addEventListener("input",()=>{state.a=Number($("center").value);render()});$("customCenterNumber").addEventListener("change",()=>{let v=Number($("customCenterNumber").value);if($("customCenterNumber").value===""||!Number.isFinite(v)||Math.abs(v)>1e6){$("customCenterNumber").value=state.a;return}let limit=Math.max(10,Math.ceil(Math.abs(v)+1));functions.custom.min=-limit;functions.custom.max=limit;$("center").min=-limit;$("center").max=limit;$("center").step="any";$("center").value=v;state.a=v;render()});$("order").addEventListener("input",()=>{stop();updateOrder(Number($("order").value))});$("span").addEventListener("input",()=>{state.span=Number($("span").value);syncProbe();render()});$("probe").addEventListener("input",()=>{state.h=Number($("probe").value);render()});for(let id of ["previous","correction","radius","gap"])$(id).addEventListener("change",render);
+$("prevTerm").onclick=()=>{stop();updateOrder(state.n-1)};$("nextTerm").onclick=()=>{stop();updateOrder(state.n+1)};$("play").onclick=togglePlay;$("distanceBtn").onclick=()=>{state.errorMode="distance";render()};$("orderBtn").onclick=()=>{state.errorMode="order";render()};
+for(let id of tabs){$("tab-"+id).onclick=()=>tab(id);$("tab-"+id).onkeydown=e=>{let keys=tabs,i=keys.indexOf(id);if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();let next=keys[(i+(e.key==="ArrowRight"?1:keys.length-1))%keys.length];tab(next);$("tab-"+next).focus()}}}
+for(let id of ["areaFunc","areaA","areaH","areaOrder"])$(id).addEventListener("input",renderArea);
+for(let b of document.querySelectorAll("[data-preset]"))b.onclick=()=>{tab("explore");loadPreset(b.dataset.preset);if(b.dataset.preset==="exp"){state.h=-.5;syncProbe();render()}if(b.dataset.preset==="sqrt"){state.h=.25;syncProbe();render()}};
+$("resetTop").onclick=()=>{stop();resetExtensions();resetCustom();functions.custom.min=-10;functions.custom.max=10;for(let id of ["previous","radius","gap"])$(id).checked=true;$("correction").checked=false;setValue("areaA",.4);setValue("areaH",1.25);setValue("areaFunc","exp");setValue("areaOrder","2");tab("explore");loadPreset("cos")};
+$("applyCustom").onclick=applyCustom;$("customExpr").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();applyCustom()}});$("customExpr").addEventListener("input",()=>{$("customStatus").textContent="Edited expression — click Apply function to update the plots.";$("customStatus").classList.remove("bad")});$("customExamples").onchange=()=>{if($("customExamples").value){$("customExpr").value=$("customExamples").value;applyCustom();$("customExamples").value=""}};
+let dragging=false;function probePointer(e){if(!mainFrame)return;const rect=$("mainPlot").getBoundingClientRect(),p=mainFrame,px=e.clientX-rect.left,x=p.xlo+(px-p.L)/p.W*(p.xhi-p.xlo);state.h=Math.round(Math.max(-state.span,Math.min(state.span,x-state.a))*100)/100;syncProbe();render()}
+$("mainPlot").addEventListener("pointerdown",e=>{if(e.button!==0)return;dragging=true;$("mainPlot").setPointerCapture(e.pointerId);probePointer(e)});$("mainPlot").addEventListener("pointermove",e=>{if(dragging)probePointer(e)});for(let ev of ["pointerup","pointercancel"])$("mainPlot").addEventListener(ev,()=>dragging=false);
+let resizePending=false;new ResizeObserver(()=>{if(!resizePending){resizePending=true;requestAnimationFrame(()=>{resizePending=false;if(state.tab==="explore")render();else if(state.tab==="area")renderArea();else if(state.tab==="asymptotic")renderAsy();else if(state.tab==="multi")renderMulti()})}}).observe(document.querySelector("main"));
+loadPreset("cos");
+</script>
+</body>
+</html>
