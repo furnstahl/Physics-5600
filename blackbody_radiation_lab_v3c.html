@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackbody Radiation Lab</title>
+<style>
+:root{color-scheme:light;--ink:#12283c;--muted:#526677;--line:#d8e2e8;--bg:#f3f7f9;--paper:#fff;--accent:#087c89;--active:#087c89;--focus:#8d4b04}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1290px;margin:auto;padding:22px 24px 28px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+h1{font-size:clamp(1.65rem,3vw,2.15rem);line-height:1.18;margin:0 0 5px;letter-spacing:-.035em}h2{font-size:1.1rem;line-height:1.3;margin:0 0 12px}h3{font-size:.96rem;line-height:1.3;margin:0 0 6px}p{margin:5px 0}.muted{color:var(--muted)}.small{font-size:.83rem}.mono{font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button{border:1px solid #b7cad3;border-radius:7px;background:#fff;padding:7px 11px;cursor:pointer;line-height:1.25;font-weight:600;min-height:34px}button:hover:not(:disabled){background:#eaf5f6;border-color:#68aab1}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button.primary{background:var(--accent);border-color:var(--accent);color:white}button.primary:hover:not(:disabled){background:#086873;color:white}button.quiet{font-weight:500}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 8px #223d5310;min-width:0}
+.graph-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+.graph-head h2{margin:0}.toolbar,.buttons,.presets{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.toolbar{font-size:.85rem;row-gap:8px}.toolbar .zoom{display:flex;align-items:center;gap:3px}.zoom button{padding:5px 8px;min-width:30px;min-height:30px}.toolbar .zoom span{font-size:.78rem;color:var(--muted);margin-right:3px}
+.spectrum-plot{display:block;width:100%;height:390px;border-radius:5px;touch-action:none;cursor:crosshair;background:#fff}
+.plot-options{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+[hidden]{display:none!important}
+.spectrum-select{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:12px 0 0;font-weight:600}
+.spectrum-select .check{font-weight:500}.spectrum-section{margin-top:16px}.spectrum-section+.spectrum-section{border-top:1px solid var(--line);padding-top:16px}.spectrum-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.spectrum-head h3{margin:0;font-size:1.02rem}
+.spectrum-section .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.spectrum-plot{height:330px} .graph-panel:not(.both) .spectrum-plot{height:390px}
+.shared-metric{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:#f5f8fa;border:1px solid #e3ebef;border-radius:8px;padding:8px 10px}.shared-metric strong{font-size:1.1rem;font-variant-numeric:tabular-nums}.shared-metric span{font-size:.82rem;color:var(--muted)}
+.spectral-note{margin:8px 0 0;font-size:.83rem;color:var(--muted)}.peak-equivalent{font-size:.78rem;color:var(--muted);margin-top:4px;display:block}
+label.check{display:inline-flex;align-items:center;gap:5px;cursor:pointer}input[type=checkbox]{accent-color:var(--accent);height:16px;width:16px;margin:0}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.metric{background:#f5f8fa;border:1px solid #e3ebef;border-radius:8px;padding:10px;min-width:0}.metric .k{font-size:.76rem;color:var(--muted);margin-bottom:4px}.metric strong{font-size:clamp(.98rem,1.55vw,1.27rem);font-variant-numeric:tabular-nums;line-height:1.3;display:block;overflow-wrap:anywhere}.unit{display:block;color:var(--muted);font-size:.75rem;margin-top:2px}
+.probe{background:#f7fafb;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.probe-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.probe-values{display:flex;gap:14px;flex-wrap:wrap;font-size:.89rem;margin:5px 0 4px}.probe-values strong{font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer;margin:9px 0 4px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.temp{display:flex;align-items:center;gap:6px}.temp input{width:116px;text-align:right;padding:7px 9px;border-radius:7px;border:1px solid #aec3ce;font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums}.temp-form{margin-bottom:12px}.range-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.77rem}.presets{margin:9px 0 12px}.presets button{font-size:.78rem;padding:7px 8px;flex:1 1 45%;text-align:left}.presets button span{display:block;color:var(--muted);font-weight:400;font-size:.75rem}.presets button.selected{border-color:var(--accent);background:#e6f5f5;color:#075b63}.divider{border:0;border-top:1px solid var(--line);margin:15px 0}
+.emitter{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;align-items:center}.emitter-box{height:111px;background:#15252f;border-radius:9px;display:flex;justify-content:center;align-items:center;overflow:hidden}.orb{height:64px;width:64px;border-radius:50%;background:#fff;box-shadow:0 0 22px 4px #fff7}
+.rgb{display:grid;grid-template-columns:14px 1fr 29px;gap:6px;align-items:center;font-size:.72rem;margin-top:5px;font-variant-numeric:tabular-nums}.rgb-track{background:#e4eaee;border-radius:4px;height:8px;overflow:hidden}.rgb-track i{display:block;height:100%;width:0%;border-radius:4px}.rgb-r{background:#bf4949}.rgb-g{background:#389561}.rgb-b{background:#416dc5}
+.bandbar{display:flex;height:15px;border-radius:5px;overflow:hidden;background:#edf1f4;margin:8px 0}.bandbar div{height:100%}.uv{background:#7856b1}.vis{background:linear-gradient(90deg,#7953be,#456fd3,#2d9b95,#6ba747,#d9aa31,#d06540,#ba3e40)}.ir{background:#b66c53}.bands{display:grid;gap:5px}.bandrow{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:7px;font-size:.82rem}.swatch{height:9px;width:9px;border-radius:2px}.bandrow b{font-variant-numeric:tabular-nums}.saved-list{list-style:none;padding:0;margin:9px 0 0;display:grid;gap:6px}.saved-list li{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:.84rem}.saved-list li .curve-swatch{width:25px;height:0;border-top:3px solid;flex:none}.saved-list li strong{flex:1}.saved-list li button{padding:3px 7px;min-height:26px;font-size:.8rem}.comparison{margin-top:11px}.save-note{font-size:.79rem;color:var(--muted);min-height:1.2em;margin-top:6px}.lower{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+details summary{cursor:pointer;font-weight:650;font-size:1rem}details[open] summary{margin-bottom:10px}.formula{font-family:Georgia,serif;font-size:1.13rem;margin:10px 0;overflow-wrap:anywhere}.fraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.18;margin:0 2px}.fraction span:first-child{border-bottom:1px solid currentColor;padding:0 4px 2px}.fraction span:last-child{padding:2px 4px 0}.guides{margin:0;padding-left:20px}.guides li{padding:4px 0}.notice{margin-top:11px;font-size:.8rem;color:var(--muted)}
+.sym{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:inherit;font-size:1.06em}.sym sub{font-size:.72em}
+.controls{align-self:stretch;display:flex;flex-direction:column;gap:16px;min-width:0}
+.source-card{position:sticky;top:12px;z-index:3;box-shadow:0 4px 14px #223d5322}
+.plot-options{display:grid;gap:8px;border-bottom:0;padding:4px 0 10px;margin:8px 0 0}
+.optrow{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}.optrow>.lead{font-weight:650;min-width:42px}
+label.check{gap:6px}input[type=radio]{accent-color:var(--accent);height:16px;width:16px;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px}.legend svg,.saved-list svg{vertical-align:middle;margin-right:6px;flex:none}.saved-list svg{margin:0}
+.plotwrap{position:relative}.spectrum-plot{touch-action:pan-y}
+.offscale{position:absolute;right:20px;top:38px;max-width:min(330px,calc(100% - 100px));background:#fff8ec;border:1px solid #dba75c;border-radius:8px;padding:6px 9px;font-size:.8rem;display:flex;align-items:center;gap:8px;box-shadow:0 2px 6px #223d5320}
+.offscale button{padding:4px 8px;min-height:28px;font-size:.78rem;white-space:nowrap}
+.axis-mode{font-size:.78rem;color:var(--muted);font-weight:400;margin-left:8px}
+.temp{flex-wrap:wrap}.temp input{width:112px}#lock{margin-left:auto}#lock[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.temp-note{font-size:.8rem;color:#8a4500;margin:4px 0 0}.temp-note:empty{display:none}
+.presets{margin:9px 0 6px;gap:6px}.presets button{padding:5px 8px}
+.orb.dark{background:transparent!important;box-shadow:none!important;border:1.5px dashed #6d8592}
+.ptable{border-collapse:collapse;font-size:.84rem;margin:6px 0;font-variant-numeric:tabular-nums}.ptable th{font-weight:500;color:var(--muted);text-align:left;font-size:.78rem}.ptable th,.ptable td{padding:2px 16px 2px 0}
+.interval{font-size:.86rem;border-left:4px solid #d67814;padding-left:8px;margin:6px 0}
+.custom{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.84rem}.custom .inputs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0}.custom input{width:78px;padding:5px 6px;border:1px solid #aec3ce;border-radius:6px;text-align:right}
+#shareBox{width:100%;margin-top:8px;padding:6px;border:1px solid #aec3ce;border-radius:6px;font-size:.8rem}
+.actions{margin-top:8px}
+@media(max-width:900px){main{padding:14px}.lab{grid-template-columns:minmax(0,1fr) 270px;gap:10px}.panel{padding:12px}.controls{gap:10px}.lower{gap:10px}.emitter{grid-template-columns:80px 1fr}.emitter-box{height:90px}.orb{width:52px;height:52px}.graph-panel .spectrum-plot,.graph-panel:not(.both) .spectrum-plot{height:340px}}
+@media(max-width:680px){main{padding:10px}.lab{display:flex;flex-direction:column;align-items:stretch}.controls{display:contents}.source-card{order:1;top:0;padding:8px 12px}.graph-panel{order:2}.more-card{order:3}.lower{grid-template-columns:1fr}
+.source-card h2,.source-card .preset-note,.source-card .temp-label,.source-card .range-ends{display:none}.temp-form{margin:0}.temp input{width:100px;padding:5px 8px;font-size:1.1rem}.presets{flex-wrap:nowrap;overflow-x:auto;margin:4px 0 0;padding:4px}.presets button{flex:0 0 auto}
+.graph-panel .spectrum-plot,.graph-panel:not(.both) .spectrum-plot{height:300px}.metric{padding:7px}.offscale{max-width:230px;top:34px}}
+.source-card::before{content:"";position:absolute;left:-2px;right:-2px;top:-14px;height:13px;background:var(--bg)}
+.ptable td{white-space:nowrap}
+@media(max-width:680px){.offscale{position:static;max-width:none;margin:4px 0 8px;justify-content:space-between}.source-card::before{display:none}.ptable th,.ptable td{padding-right:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Blackbody Radiation Lab</h1><p class="muted">Explore the spectrum, color, and power emitted by a thermal radiator.</p></div><button id="reset" class="quiet" title="Restore the initial settings">Reset lab</button></header>
+<div class="lab">
+<section class="panel graph-panel" aria-labelledby="spectrum-title">
+<div class="graph-head"><div><h2 id="spectrum-title">Emission spectra</h2><div class="small muted legend"><span><svg width="26" height="6" aria-hidden="true"><path d="M0 3H26" stroke="#087c89" stroke-width="3"/></svg>Current: <strong id="activeTemp"></strong></span><span id="legRJ" hidden><svg width="26" height="6" aria-hidden="true"><path d="M0 3H26" stroke="#b3261e" stroke-width="2" stroke-dasharray="10 3 2 3"/></svg>Rayleigh–Jeans</span><span id="legWien" hidden><svg width="26" height="6" aria-hidden="true"><path d="M0 3H26" stroke="#222" stroke-width="2" stroke-dasharray="3 3"/></svg>Wien approximation</span></div></div><button id="fit" title="Fit both plots to all curves once">Fit axes now</button></div>
+<div class="plot-options">
+<div class="optrow" role="group" aria-label="Select spectral representations"><span class="lead">Plot</span>
+<label class="check"><input type="checkbox" id="showWavelength" checked><span>Per unit wavelength (<i class="sym">M<sub>λ</sub></i>)</span></label>
+<label class="check"><input type="checkbox" id="showFrequency" checked><span>Per unit frequency (<i class="sym">M<sub>ν</sub></i>)</span></label></div>
+<div class="optrow" role="group" aria-label="Axis options"><span class="lead">Axes</span>
+<label class="check"><input type="radio" name="scale" id="scaleLin" checked><span>Linear</span></label>
+<label class="check"><input type="radio" name="scale" id="scaleLog"><span>Log–log</span></label>
+<label class="check"><input type="checkbox" id="norm"><span>Normalize each curve to its peak</span></label></div>
+<div class="optrow" role="group" aria-label="Display options"><span class="lead">Show</span>
+<label class="check"><input type="checkbox" id="showValues" checked><span>Peak and probe</span></label>
+<label class="check"><input type="checkbox" id="showLabels" checked><span>Spectrum bands</span></label>
+<label class="check"><input type="checkbox" id="showArea" checked><span>Shade area under curve</span></label>
+<label class="check"><input type="checkbox" id="rj"><span>Rayleigh–Jeans</span></label>
+<label class="check"><input type="checkbox" id="wien"><span>Wien approximation</span></label>
+<label class="check"><input type="checkbox" id="link"><span>Link probes and show matching intervals</span></label></div>
+</div>
+<div class="shared-metric"><span>Total exitance, σ<i class="sym">T</i>⁴:</span><strong id="totalPower">—</strong><span>W m⁻² (both representations)</span></div>
+<p id="noPlots" class="spectral-note" hidden>Select wavelength or frequency above to display a spectrum.</p>
+<section id="wavelengthSection" class="spectrum-section" aria-labelledby="wavelengthTitle">
+<div class="spectrum-head"><h3 id="wavelengthTitle">Wavelength spectrum, <i class="sym">M<sub>λ</sub></i><span class="axis-mode" id="axisMode"></span></h3><div class="toolbar" role="group" aria-label="Wavelength graph scaling controls">
+<div class="zoom"><span>Wavelength</span><button id="xIn" aria-label="Zoom in wavelength axis">+</button><button id="xOut" aria-label="Zoom out wavelength axis">−</button></div>
+<div class="zoom"><span>Exitance</span><button id="yIn" aria-label="Zoom in wavelength spectral exitance axis">+</button><button id="yOut" aria-label="Zoom out wavelength spectral exitance axis">−</button></div></div></div>
+<div class="plotwrap"><canvas id="plot" class="spectrum-plot" role="img" aria-label="Planck spectrum plot"></canvas><div class="offscale" id="off" hidden><span id="offText" role="status"></span><button id="offBtn"></button></div></div>
+<div class="metrics" role="group" aria-label="Wavelength peak characteristics">
+<div class="metric"><div class="k">Peak wavelength, <i class="sym">λ</i><sub>max</sub></div><strong id="peak">—</strong><span class="unit">μm</span><span class="peak-equivalent">Corresponds to <i class="sym">ν</i> = <b id="peakEquivalent">—</b> THz</span></div>
+<div class="metric"><div class="k">Peak spectral exitance, <i class="sym">M<sub>λ</sub></i></div><strong id="peakPower">—</strong><span class="unit">MW m⁻² μm⁻¹</span></div>
+</div>
+<div class="probe" id="probePanel">
+<div class="probe-head"><h3>Wavelength probe</h3><label class="check small"><input type="checkbox" id="followPeak" checked><span>Follow peak</span></label></div>
+<div class="probe-values"><span><i class="sym">λ</i> = <strong id="probeL">—</strong> μm</span><span><i class="sym">M<sub>λ</sub></i> = <strong id="probeM">—</strong> MW m⁻² μm⁻¹</span><span><i class="sym">ν</i> = <strong id="probeEquivalent">—</strong> THz</span><span id="probeBand" class="muted"></span></div>
+<p class="interval" id="interval" hidden></p>
+<table class="ptable" id="ptable" hidden><thead><tr><th scope="col">Saved curve</th><th scope="col"><i class="sym">M<sub>λ</sub></i> at probe</th><th scope="col">Ratio to current</th></tr></thead><tbody></tbody></table>
+<input id="probeSlider" type="range" min="0" max="1000" step="1" aria-label="Probe wavelength"><div class="row small muted"><span>Drag on the plot or use the slider.</span><span>1 μm = 1000 nm</span></div>
+</div>
+</section>
+<section id="frequencySection" class="spectrum-section" aria-labelledby="frequencyTitle">
+<div class="spectrum-head"><h3 id="frequencyTitle">Frequency spectrum, <i class="sym">M<sub>ν</sub></i><span class="axis-mode" id="axisModeF"></span></h3><div class="toolbar" role="group" aria-label="Frequency graph scaling controls">
+<div class="zoom"><span>Frequency</span><button id="xInF" aria-label="Zoom in frequency axis">+</button><button id="xOutF" aria-label="Zoom out frequency axis">−</button></div>
+<div class="zoom"><span>Exitance</span><button id="yInF" aria-label="Zoom in frequency spectral exitance axis">+</button><button id="yOutF" aria-label="Zoom out frequency spectral exitance axis">−</button></div></div></div>
+<div class="plotwrap"><canvas id="plotF" class="spectrum-plot" role="img" aria-label="Planck spectrum plot"></canvas><div class="offscale" id="offF" hidden><span id="offTextF" role="status"></span><button id="offBtnF"></button></div></div>
+<div class="metrics" role="group" aria-label="Frequency peak characteristics">
+<div class="metric"><div class="k">Peak frequency, <i class="sym">ν</i><sub>max</sub></div><strong id="peakF">—</strong><span class="unit">THz</span><span class="peak-equivalent">Corresponds to <i class="sym">λ</i> = <b id="peakEquivalentF">—</b> μm</span></div>
+<div class="metric"><div class="k">Peak spectral exitance, <i class="sym">M<sub>ν</sub></i></div><strong id="peakPowerF">—</strong><span class="unit">MW m⁻² THz⁻¹</span></div>
+</div>
+<div class="probe" id="probePanelF">
+<div class="probe-head"><h3>Frequency probe</h3><label class="check small"><input type="checkbox" id="followPeakF" checked><span>Follow peak</span></label></div>
+<div class="probe-values"><span><i class="sym">ν</i> = <strong id="probeLF">—</strong> THz</span><span><i class="sym">M<sub>ν</sub></i> = <strong id="probeMF">—</strong> MW m⁻² THz⁻¹</span><span><i class="sym">λ</i> = <strong id="probeEquivalentF">—</strong> μm</span><span id="probeBandF" class="muted"></span></div>
+<p class="interval" id="intervalF" hidden></p>
+<table class="ptable" id="ptableF" hidden><thead><tr><th scope="col">Saved curve</th><th scope="col"><i class="sym">M<sub>ν</sub></i> at probe</th><th scope="col">Ratio to current</th></tr></thead><tbody></tbody></table>
+<input id="probeSliderF" type="range" min="0" max="1000" step="1" aria-label="Probe frequency"><div class="row small muted"><span>Drag on the plot or use the slider.</span><span>1 THz = 10¹² Hz</span></div>
+</div>
+</section>
+<p id="spectralNote" class="spectral-note"><b>Why different peaks?</b> Although <i class="sym">ν</i> = <i class="sym">c</i>/<i class="sym">λ</i>, <i class="sym">M<sub>ν</sub></i> = <i class="sym">M<sub>λ</sub></i> |d<i class="sym">λ</i>/d<i class="sym">ν</i>| in consistent units. Equal wavelength intervals do not map to equal frequency intervals. Both spectra integrate to the same total power, even though their independently scaled plots and finite plotting ranges make the shaded areas look different. Areas represent power only on linear axes that are not normalized.</p>
+</section>
+<aside class="controls" aria-label="Blackbody controls">
+<section class="panel source-card">
+<h2>Source temperature</h2>
+<div class="temp-form"><label class="small muted temp-label" for="temperature">Absolute temperature</label><div class="temp"><input id="temperature" type="number" min="2.5" max="15000" step="any" value="5772" aria-label="Temperature in kelvin"><b>K</b><button id="lock" aria-pressed="false" title="Hold both plots' axes fixed while the temperature changes">Lock axes</button></div>
+<p id="tempNote" class="temp-note" role="status"></p>
+<input id="tempSlider" type="range" min="0" max="2000" step="1" aria-label="Temperature, logarithmic slider (kelvin)"><div class="range-ends"><span>2.5 K</span><span>15,000 K</span></div></div>
+<div class="presets" role="group" aria-label="Reference temperatures">
+<button data-temp="2.725">Cosmic background <span>2.725 K</span></button><button data-temp="288">Earth’s surface <span>288 K</span></button>
+<button data-temp="306">Human skin <span>306 K</span></button><button data-temp="2700">Incandescent bulb <span>2700 K</span></button>
+<button data-temp="5772">Sun <span>5772 K</span></button><button data-temp="9940">Sirius A <span>9940 K</span></button>
+</div><p class="small muted preset-note">These objects are approximated as ideal blackbodies.</p>
+</section>
+<div class="panel more-card">
+<section>
+<h2>Apparent color</h2>
+<div class="emitter"><div class="emitter-box" aria-hidden="true"><div class="orb" id="orb"></div></div><div><b id="colorName">—</b><p class="small muted">Illustrative visible-light color</p><div class="rgb"><span>R</span><div class="rgb-track"><i id="rBar" class="rgb-r"></i></div><span id="rNum">—</span></div><div class="rgb"><span>G</span><div class="rgb-track"><i id="gBar" class="rgb-g"></i></div><span id="gNum">—</span></div><div class="rgb"><span>B</span><div class="rgb-track"><i id="bBar" class="rgb-b"></i></div><span id="bNum">—</span></div></div></div>
+<p class="small muted">Values are gamma-encoded sRGB, scaled so the largest channel is 255. They show color, not brightness. Below about 800 K the glow is too faint to see.</p>
+</section>
+<hr class="divider">
+<section>
+<h2>Where the power goes</h2><div class="bandbar" role="img" id="bandBar" aria-label="Power fractions by wavelength range"><div class="uv" id="uvSeg"></div><div class="vis" id="visSeg"></div><div class="ir" id="irSeg"></div></div>
+<div class="bands"><div class="bandrow"><i class="swatch uv"></i><span>Ultraviolet and shorter, &lt;380 nm</span><b id="uvPct">—</b></div><div class="bandrow"><i class="swatch vis"></i><span>Visible, 380–750 nm</span><b id="visPct">—</b></div><div class="bandrow"><i class="swatch ir"></i><span>Infrared and longer, &gt;750 nm</span><b id="irPct">—</b></div></div>
+<div class="custom"><b>Choose your own band</b><div class="inputs"><input id="bandA" type="number" min="0" step="any" value="400" aria-label="Band lower wavelength in nanometers"> to <input id="bandB" type="number" min="0" step="any" value="700" aria-label="Band upper wavelength in nanometers"> nm</div><div id="bandOut" class="mono" role="status"></div></div>
+</section>
+<hr class="divider">
+<section>
+<h2>Compare spectra</h2><div class="buttons"><button id="save" class="primary">Save current curve</button><button id="clear" disabled>Clear</button></div>
+<ul id="savedList" class="saved-list"></ul><div id="saveNote" class="save-note" role="status"></div>
+<div class="buttons actions"><button id="download" class="quiet" title="Download plotted spectrum data as CSV">Export CSV</button><button id="share" class="quiet" title="Copy a link that restores these settings">Copy link to this setup</button></div><div id="shareNote" class="save-note" role="status"></div><input id="shareBox" readonly hidden aria-label="Link to this setup">
+</section>
+</div>
+</aside>
+</div>
+<div class="lower">
+<details class="panel"><summary>The physics behind the spectrum</summary>
+<p>For an ideal blackbody, the spectral radiant exitance (emitted power per unit surface area per unit wavelength or frequency, integrated over the outward hemisphere) is given by Planck's law:</p>
+<div class="formula" role="img" aria-label="M lambda equals two pi h c squared divided by lambda to the fifth, times one over exp of h c over lambda k B T, minus one"><i>M<sub>λ</sub></i>(<i>T</i>) = <span class="fraction"><span>2π<i>hc</i>²</span><span><i>λ</i>⁵</span></span> <span class="fraction"><span>1</span><span>exp[<i>hc</i>/(<i>λk</i><sub>B</sub><i>T</i>)] − 1</span></span></div>
+<div class="formula" role="img" aria-label="M nu equals two pi h nu cubed divided by c squared, times one over exp of h nu over k B T, minus one"><i>M<sub>ν</sub></i>(<i>T</i>) = <span class="fraction"><span>2π<i>hν</i>³</span><span><i>c</i>²</span></span> <span class="fraction"><span>1</span><span>exp[<i>hν</i>/(<i>k</i><sub>B</sub><i>T</i>)] − 1</span></span></div>
+<p><b>Change of variables:</b> <i class="sym">ν</i> = <i class="sym">c</i>/<i class="sym">λ</i> and <i class="sym">M<sub>ν</sub></i> = <i class="sym">M<sub>λ</sub></i>(<i class="sym">c</i>/<i class="sym">ν</i>) <i class="sym">c</i>/<i class="sym">ν</i>² when the densities and variables are in consistent SI units. The Jacobian ensures that the power emitted in corresponding intervals is the same.</p>
+<p><b>Limiting forms:</b> For <i class="sym">h</i><i class="sym">ν</i> ≪ <i class="sym">k</i><sub>B</sub><i class="sym">T</i> (long wavelengths), Planck's law reduces to the classical Rayleigh–Jeans law, <i class="sym">M<sub>λ</sub></i> = 2π<i class="sym">ck</i><sub>B</sub><i class="sym">T</i>/<i class="sym">λ</i>⁴ and <i class="sym">M<sub>ν</sub></i> = 2π<i class="sym">ν</i>²<i class="sym">k</i><sub>B</sub><i class="sym">T</i>/<i class="sym">c</i>². Its growth without bound at short wavelengths is the ultraviolet catastrophe. For <i class="sym">h</i><i class="sym">ν</i> ≫ <i class="sym">k</i><sub>B</sub><i class="sym">T</i>, dropping the −1 gives the Wien approximation.</p>
+<p><b>Wien's displacement laws:</b> <i class="sym">λ</i><sub>max</sub><i class="sym">T</i> = 2897.77 μm K and <i class="sym">ν</i><sub>max</sub>/<i class="sym">T</i> ≈ 0.05879 THz K⁻¹. The peak heights scale as <i class="sym">T</i>⁵ and <i class="sym">T</i>³, respectively. In general <i class="sym">ν</i><sub>max</sub> ≠ <i class="sym">c</i>/<i class="sym">λ</i><sub>max</sub>.</p><p><b>Stefan–Boltzmann law:</b> <i class="sym">M</i> = ∫<sub>0</sub><sup>∞</sup> <i class="sym">M<sub>λ</sub></i> d<i class="sym">λ</i> = ∫<sub>0</sub><sup>∞</sup> <i class="sym">M<sub>ν</sub></i> d<i class="sym">ν</i> = σ<i class="sym">T</i>⁴, where σ ≈ 5.67037 × 10<sup>−8</sup> W m⁻² K⁻⁴.</p>
+<p class="small muted">The shading illustrates the area under the current curve within the displayed axes; the total exitance shown above the plots is the integral over all wavelengths or frequencies and is independent of zoom. The band fractions use the full Planck spectrum. Spectral radiance per steradian would be <i class="sym">M<sub>λ</sub></i>/π or <i class="sym">M<sub>ν</sub></i>/π.</p>
+<p class="small muted"><b>Reference temperatures:</b> 288 K is Earth's mean surface temperature; its effective emission temperature as seen from space is about 255 K. The value for the Sun is its effective temperature, skin temperature varies by a few kelvin, and a tungsten filament is only approximately a blackbody.</p>
+</details>
+<details class="panel"><summary>Guided investigations</summary><ol class="guides"><li>Set 6000 K, press <b>Lock axes</b>, and sweep the temperature down and back up. How do the peak position and height change? Unlock the axes when you finish.</li><li>Save a spectrum at 3000 K. Double the temperature, then compare the peak wavelengths, peak heights, and total exitances. What changes by factors of 2, 32, and 16? Compare the frequency peaks too: what changes by a factor of 8?</li><li>Show both plots for the Sun. Compare <i class="sym">λ</i><sub>max</sub> with <i class="sym">c</i>/<i class="sym">ν</i><sub>max</sub>. Why do these differ, and why is the total exitance nevertheless the same?</li><li>Turn on <b>Link probes and show matching intervals</b>. The two orange strips cover the same photons. How do their widths, heights, and areas compare as you move the probe?</li><li>Find the visible-light fraction for a 2700 K tungsten-like source and the Sun. Why does an incandescent bulb emit so much infrared?</li><li>Save the Earth's curve and switch to the Sun. Why can't you see the Earth on linear axes? Try log–log axes, then normalized curves. Where do the peaks lie relative to the visible band? How does this affect thermal imaging and sunlight?</li><li>Save a curve, change the temperature, and use the probe table to compare spectral exitance at the same wavelength. Can the cooler blackbody ever exceed the hotter one?</li><li>Turn on the Rayleigh–Jeans curve. Where does it agree with Planck's law, and where does it fail? Repeat with the Wien approximation. Log–log axes help.</li><li>Zoom both axes without changing temperature. Does the total exitance change?</li></ol></details>
+</div>
+<p class="notice">Independent implementation of blackbody physics, with interactions inspired by the PhET Blackbody Spectrum teaching simulation. All calculations are local; no external libraries or network access are needed.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+// Exact SI constants. C2 is hc/k in μm K.
+const H=6.62607015e-34,C=299792458,K=1.380649e-23,SIGMA=2*Math.PI**5*K**4/(15*H**3*C**2),C2=H*C/K*1e6,WIEN=C2/4.965114231744276;
+const TMIN=2.5,TMAX=15000,TSTEPS=2000,GLOW=798,UV=.380,IR=.750,MICRO=1000,STRIP=1.05,MAX_SAVED=5;
+const ACTIVE='#087c89',RJ_COLOR='#b3261e',WIEN_COLOR='#222',STRIP_COLOR='rgba(214,120,20,.6)';
+// Each saved curve keeps its style for life, so removing one never restyles another.
+const STYLES=[['#ad4f24',[8,5]],['#6c51a2',[2,4]],['#a93f70',[12,4,2,4]],['#427045',[5,3]],['#365caa',[14,5]]];
+const C_THz_um=C*1e-6,FREQ_WIEN=2.821439372122079*K/H*1e-12;
+const DEFAULTS={T:5772,locked:false,log:false,norm:false,values:true,labels:true,area:true,rj:false,wien:false,link:false,master:'wavelength'};
+const state={...DEFAULTS,saved:[]};
+const views={
+ wavelength:{suffix:'',name:'Wavelength',unit:'μm',spoken:'micrometers',densityUnit:'MW m⁻² μm⁻¹',symbol:'λ',density:planck,peak,rj:rjWavelength,wien:wienWavelength,xLim:[.02,2e4],yLim:[1e-20,1e6],linX:5,logX:[8,40]},
+ frequency:{suffix:'F',name:'Frequency',unit:'THz',spoken:'terahertz',densityUnit:'MW m⁻² THz⁻¹',symbol:'ν',density:planckFrequency,peak:peakFrequency,rj:rjFrequency,wien:wienFrequency,xLim:[.01,2e4],yLim:[1e-16,1e3],linX:4,logX:[40,8]}
+};
+const other=v=>v===views.wavelength?views.frequency:views.wavelength;
+function resetViews(){for(const v of Object.values(views))Object.assign(v,{shown:true,manual:false,x:[0,1],y:[0,1],probe:v.peak(state.T),follow:true,geom:null,dragging:false,touch:null})}
+let frame=0;
+
+/* ---------- physics ---------- */
+// Wavelength in μm; M_λ in MW m^-2 μm^-1.
+function planck(l,T){if(!(l>0&&T>0))return 0;const x=C2/(l*T);if(x>700)return 0;return 2*Math.PI*H*C*C/((l*1e-6)**5*Math.expm1(x))*1e-12}
+function wienWavelength(l,T){if(!(l>0))return 0;const x=C2/(l*T);return x>700?0:2*Math.PI*H*C*C/(l*1e-6)**5*Math.exp(-x)*1e-12}
+function rjWavelength(l,T){return l>0?2*Math.PI*C*K*T/(l*1e-6)**4*1e-12:Infinity}
+function peak(T){return WIEN/T}
+// Frequency in THz; M_ν in MW m^-2 THz^-1 (SI density multiplied by 10^6).
+function planckFrequency(nu,T){if(!(nu>0&&T>0))return 0;const f=nu*1e12,x=H*f/(K*T);if(x>700)return 0;return 2*Math.PI*H*f**3/(C*C*Math.expm1(x))*1e6}
+function wienFrequency(nu,T){const f=nu*1e12,x=H*f/(K*T);return x>700?0:2*Math.PI*H*f**3/(C*C)*Math.exp(-x)*1e6}
+function rjFrequency(nu,T){return 2*Math.PI*(nu*1e12)**2*K*T/(C*C)*1e6}
+function peakFrequency(T){return FREQ_WIEN*T}
+function equivalent(x){return x>0?C_THz_um/x:Infinity}
+function bandFor(v,x){const l=v===views.wavelength?x:equivalent(x);return l<UV?'Ultraviolet or shorter':l<=IR?'Visible light':l<=MICRO?'Infrared':'Microwave or longer'}
+function total(T){return SIGMA*T**4}
+function simpson(f,a,b,n){if(!(b>a))return 0;const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3}
+function integrand(x){return x===0||x>80?0:x**3/Math.expm1(x)}
+function integrate(a,b){a=Math.max(0,Math.min(80,a));b=Math.max(0,Math.min(80,b));return simpson(integrand,a,b,600)}
+// Fraction of σT⁴ emitted between wavelengths l1 < l2 (μm).
+function fraction(T,l1,l2){return integrate(C2/(l2*T),l1>0?C2/(l1*T):80)/(Math.PI**4/15)}
+function bandFractions(T){const f=[fraction(T,0,UV),fraction(T,UV,IR),fraction(T,IR,Infinity)],s=f[0]+f[1]+f[2];return f.map(x=>x/s)}
+function wGaussian(w,m,l,r){const t=(w-m)*(w<m?l:r);return Math.exp(-.5*t*t)}
+// Smooth analytic approximation to the CIE 1931 2-degree color-matching functions.
+function cie(w){return [1.056*wGaussian(w,599.8,.0264,.0323)+.362*wGaussian(w,442,.0624,.0374)-.065*wGaussian(w,501.1,.0490,.0382),.821*wGaussian(w,568.8,.0213,.0247)+.286*wGaussian(w,530.9,.0613,.0322),1.217*wGaussian(w,437,.0845,.0278)+.681*wGaussian(w,459,.0385,.0725)]}
+// Below 840 K the result is the red limit. The Gaussian tails above are not
+// accurate enough at 780 nm to use there (they would give yellow or green).
+function rgbColor(T){if(T<840)return [255,0,0];let X=0,Y=0,Z=0;for(let w=380;w<=780;w+=5){const v=planck(w/1000,T),[x,y,z]=cie(w);X+=x*v;Y+=y*v;Z+=z*v}const r=3.2406*X-1.5372*Y-.4986*Z,g=-.9689*X+1.8758*Y+.0415*Z,b=.0557*X-.2040*Y+1.0570*Z;const max=Math.max(r,g,b,1e-300);return [r,g,b].map(v=>{v=Math.max(0,v/max);return Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055))})}
+function colorName(T){for(const [t,n] of [[GLOW,'No visible glow'],[1000,'Dull red'],[1300,'Red-orange'],[2400,'Orange'],[3500,'Yellowish orange'],[5500,'Warm white'],[6550,'Nearly white'],[7500,'White, slightly blue']])if(T<t)return n;return 'Bluish white'}
+
+/* ---------- formatting ---------- */
+const sup=n=>String(n).replace(/[-0-9]/g,c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]);
+function fmt(v,d=4){if(v===0)return '0';if(!Number.isFinite(v))return '—';if(Math.abs(v)<.001||Math.abs(v)>=1e5){const [m,e]=v.toExponential(d-1).split('e');return m+' × 10'+sup(+e)}return Number(v.toPrecision(d)).toLocaleString('en-US',{maximumFractionDigits:8})}
+function fmtT(T){return T.toLocaleString('en-US',{maximumFractionDigits:3})+' K'}
+function pct(v){return v<.0001?'<0.01%':v>.9999?'>99.99%':(100*v).toFixed(2)+'%'}
+const trim=v=>Number(v.toPrecision(4)).toString();
+function niceCeil(v){if(!(v>0))return 1;const b=10**Math.floor(Math.log10(v)),q=v/b;for(const x of [1,1.25,1.5,2,2.5,3,4,5,6,8,10])if(q<=x*(1+1e-12))return x*b;return 10*b}
+function linTicks(max,n){const raw=max/n,e=10**Math.floor(Math.log10(raw)),q=raw/e*(1-1e-9),step=(q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*e,out=[];for(let i=0;i<=Math.floor(max/step+1e-9);i++)out.push(i*step);return out}
+// Returns [value, label] pairs; label '' marks a minor grid line.
+function logTicks(lo,hi,n,plain){const a=Math.log10(lo),b=Math.log10(hi),out=[],lab=(m,e)=>{const v=m*10**e;if(plain&&v>=.00099&&v<=20000||e===0||(e===1&&m===1))return trim(v);return (m===1?'':m+'×')+'10'+sup(e)};
+ const step=Math.max(1,Math.ceil((b-a)/n)),fine=b-a<2;
+ for(let e=Math.floor(a);e<=Math.ceil(b);e++)for(let m=1;m<10;m++){const l=e+Math.log10(m);if(l<a-1e-9||l>b+1e-9)continue;if(m===1)out.push([10**e,e%step===0?lab(1,e):'']);else if(b-a<=5)out.push([m*10**e,fine&&(m===2||m===5||b-a<.5)?lab(m,e):''])}return out}
+
+/* ---------- axes ---------- */
+const allT=()=>[state.T,...state.saved.map(s=>s.T)];
+const scaleOf=(v,T)=>state.norm?v.density(v.peak(T),T):1;
+const peakHeight=(v,T)=>state.norm?1:v.density(v.peak(T),T);
+function fitView(v){const P=allT().map(t=>v.peak(t)),D=allT().map(t=>peakHeight(v,t));
+ const hiP=Math.max(...P),loP=Math.min(...P),hiD=Math.max(...D),loD=Math.min(...D);
+ if(state.log){v.x=[1/niceCeil(v.logX[0]/loP),niceCeil(hiP*v.logX[1])];v.y=[10**Math.floor(Math.log10(loD/1e3)),10**Math.ceil(Math.log10(hiD*1.5))]}
+ else{v.x=[0,niceCeil(hiP*v.linX)];v.y=[0,state.norm?1.15:niceCeil(hiD*1.18)]}}
+function fitAll(){for(const v of Object.values(views)){v.manual=false;fitView(v)}}
+function autoFit(){if(!state.locked)for(const v of Object.values(views))if(!v.manual)fitView(v)}
+function zoomed(v,axis,s){const [lo,hi]=v[axis];
+ if(state.log){const span=Math.log10(hi/lo);if(axis==='y'){const n=Math.min(45,Math.max(1,span*s));return [hi/10**n,hi]}const n=Math.min(10,Math.max(.3,span*s)),c=(Math.log10(hi)+Math.log10(lo))/2;return [10**(c-n/2),10**(c+n/2)]}
+ const lim=axis==='x'?v.xLim:state.norm?[1e-4,100]:v.yLim;return [0,Math.min(lim[1],Math.max(lim[0],hi*s))]}
+function canZoom(v,axis,s){const a=v[axis],b=zoomed(v,axis,s);return Math.abs(a[1]/b[1]-1)>1e-6||(a[0]>0&&Math.abs(a[0]/b[0]-1)>1e-6)}
+function zoom(v,axis,s){v[axis]=zoomed(v,axis,s);v.manual=true;render()}
+const toFrac=(v,x)=>state.log?Math.log(x/v.x[0])/Math.log(v.x[1]/v.x[0]):x/v.x[1];
+const fromFrac=(v,f)=>{f=Math.max(0,Math.min(1,f));return state.log?v.x[0]*(v.x[1]/v.x[0])**f:Math.max(v.x[1]/1000,f*v.x[1])};
+const inX=(v,x)=>x>=v.x[0]&&x<=v.x[1]*(1+1e-12);
+// Describe any curve that cannot be seen on the present axes, and offer a remedy.
+function visibility(v){const D=allT().map(t=>peakHeight(v,t)),ok=(t,h)=>state.log?h>=v.y[0]:h>=.01*v.y[1],h=D[0];
+ if(!inX(v,v.peak(state.T))||h>v.y[1])return ['The current peak is off scale.','Fit axes','fit'];
+ const small=allT().filter((t,i)=>!ok(t,D[i]));if(!small.length)return null;
+ const text=(small.length===1?'The '+fmtT(small[0])+' curve is':small.length+' curves are')+' too small to see here.';
+ return Math.max(...D)/Math.min(...D)>80&&!state.log?[text,'Use log axes','log']:[text,'Fit axes','fit']}
+
+/* ---------- temperature ---------- */
+function setTemp(value,note=''){if(!Number.isFinite(value))return;state.T=Math.round(Math.min(TMAX,Math.max(TMIN,value))*1000)/1000;$('tempNote').textContent=note;autoFit();render()}
+function commitTemp(){const raw=$('temperature').value.trim(),n=Number(raw);
+ if(raw===''||!Number.isFinite(n)){$('tempNote').textContent='Enter a number from 2.5 to 15,000.';$('temperature').value=state.T;return}
+ if(n===state.T)return;
+ setTemp(n,n<TMIN||n>TMAX?fmtT(n)+' is outside 2.5–15,000 K, so '+fmtT(n<TMIN?TMIN:TMAX)+' is used.':'')}
+
+/* ---------- rendering ---------- */
+function syncProbes(){
+ if(state.link){const m=views[state.master],s=other(m);if(m.follow)m.probe=m.peak(state.T);s.follow=false;s.probe=equivalent(m.probe)}
+ else for(const v of Object.values(views))if(v.follow)v.probe=v.peak(state.T)}
+function render(){
+ syncProbes();
+ $('activeTemp').textContent=fmtT(state.T);$('temperature').value=state.T;$('tempSlider').value=Math.round(TSTEPS*Math.log(state.T/TMIN)/Math.log(TMAX/TMIN));$('tempSlider').setAttribute('aria-valuetext',state.T+' kelvin');
+ document.querySelectorAll('[data-temp]').forEach(b=>{const on=+b.dataset.temp===state.T;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on)});
+ $('totalPower').textContent=fmt(total(state.T));
+ $('lock').setAttribute('aria-pressed',state.locked);$('lock').textContent=state.locked?'Axes locked':'Lock axes';
+ for(const [id,key] of TOGGLES)$(id).checked=state[key];$('scaleLog').checked=state.log;$('scaleLin').checked=!state.log;
+ $('legRJ').hidden=!state.rj;$('legWien').hidden=!state.wien;
+ const visible=Object.values(views).filter(v=>v.shown);
+ $('showWavelength').checked=views.wavelength.shown;$('showFrequency').checked=views.frequency.shown;
+ document.querySelector('.graph-panel').classList.toggle('both',visible.length===2);
+ $('noPlots').hidden=visible.length>0;$('spectralNote').hidden=visible.length===0;$('download').disabled=visible.length===0;
+ for(const [kind,v] of Object.entries(views)){
+  const el=id=>$(id+v.suffix),p=v.peak(state.T),now=v.density(v.probe,state.T);
+  $(kind+'Section').hidden=!v.shown;
+  el('axisMode').textContent=v.manual?'zoomed':state.locked?'axes locked':'auto-fit';
+  el('peak').textContent=fmt(p,5);el('peakEquivalent').textContent=fmt(equivalent(p),5);el('peakPower').textContent=fmt(v.density(p,state.T));
+  el('probePanel').hidden=!state.values;el('plot').style.cursor=state.values?'crosshair':'default';
+  const slider=el('probeSlider');slider.value=Math.round(1000*Math.max(0,Math.min(1,toFrac(v,v.probe))));slider.setAttribute('aria-valuetext',fmt(v.probe,5)+' '+v.spoken);
+  el('probeL').textContent=fmt(v.probe,5);el('probeM').textContent=fmt(now);el('probeEquivalent').textContent=fmt(equivalent(v.probe),5);el('probeBand').textContent=bandFor(v,v.probe)+(inX(v,v.probe)?'':' (outside the plotted range)');
+  el('followPeak').checked=v.follow;
+  el('interval').hidden=!state.link;
+  if(state.link){const a=v.probe/STRIP,b=v.probe*STRIP;el('interval').textContent='Matching interval: Δ'+v.symbol+' = '+fmt(b-a,4)+' '+v.unit+', area = '+fmt(simpson(x=>v.density(x,state.T),a,b,60))+' MW m⁻²'}
+  el('ptable').hidden=!state.saved.length;
+  el('ptable').tBodies[0].replaceChildren(...state.saved.map(s=>{const tr=document.createElement('tr'),m=v.density(v.probe,s.T);for(const t of [fmtT(s.T),fmt(m),now>0?fmt(m/now):'—']){const td=document.createElement('td');td.textContent=t;tr.append(td)}return tr}));
+  for(const [id,a,k] of ZOOMS)el(id).disabled=!canZoom(v,a,k);
+  const msg=v.shown?visibility(v):null;el('off').hidden=!msg;if(msg){if(el('offText').textContent!==msg[0])el('offText').textContent=msg[0];el('offBtn').textContent=msg[1];v.remedy=msg[2]}else el('offText').textContent='';
+ }
+ const [u,vis,i]=bandFractions(state.T);for(const [id,f] of [['uv',u],['vis',vis],['ir',i]]){$(id+'Seg').style.width=100*f+'%';$(id+'Pct').textContent=pct(f)}
+ $('bandBar').setAttribute('aria-label','Ultraviolet '+pct(u)+', visible '+pct(vis)+', infrared '+pct(i));
+ renderBand();
+ const glow=state.T>=GLOW,rgb=rgbColor(state.T);['r','g','b'].forEach((key,k)=>{$(key+'Bar').style.width=glow?100*rgb[k]/255+'%':'0%';$(key+'Num').textContent=glow?rgb[k]:'—'});
+ const brightness=Math.max(.25,Math.min(1,Math.pow(total(state.T)*vis/1e6,.25)));$('orb').classList.toggle('dark',!glow);$('orb').style.background='rgb('+rgb.map(c=>Math.round(c*brightness)).join(',')+')';$('orb').style.boxShadow='0 0 '+(8+18*brightness)+'px '+(7*brightness)+'px rgba('+rgb.join(',')+','+(.6*brightness)+')';
+ $('colorName').textContent=colorName(state.T);
+ const dup=state.saved.some(s=>s.T===state.T),full=state.saved.length>=MAX_SAVED;
+ $('save').disabled=full||dup;$('clear').disabled=!state.saved.length;
+ const note=full?'Five curves saved, the maximum. Remove one to save another.':dup?fmtT(state.T)+' is saved. Change the temperature to compare.':state.saved.length?state.saved.length+' of 5 curves saved.':'Save curves to compare temperatures in both representations.';if($('saveNote').textContent!==note)$('saveNote').textContent=note;
+ $('shareNote').textContent='';$('shareBox').hidden=true;
+ schedule();
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;for(const v of Object.values(views))if(v.shown)draw(v)})}
+function renderBand(){const A=$('bandA').value.trim(),B=$('bandB').value.trim(),a=Number(A),b=Number(B);
+ if(A===''||B===''||!(a>=0&&b>=0)||a===b){$('bandOut').textContent='Enter two different wavelengths in nm.';return}
+ const f=fraction(state.T,Math.min(a,b)/1000,Math.max(a,b)/1000);$('bandOut').textContent=pct(f)+' of the total, '+(f>0?fmt(f*total(state.T)):'≈ 0')+' W m⁻²'}
+function renderSaved(){$('savedList').replaceChildren(...state.saved.map((s,j)=>{const li=document.createElement('li'),label=document.createElement('strong'),del=document.createElement('button'),[color,dash]=STYLES[s.slot];
+ li.innerHTML='<svg width="38" height="6" aria-hidden="true"><path d="M0 3H38" stroke="'+color+'" stroke-width="2.5" stroke-dasharray="'+dash.join(' ')+'"/></svg>';
+ label.textContent=fmtT(s.T);del.textContent='Remove';del.setAttribute('aria-label','Remove '+s.T+' kelvin saved spectrum');
+ del.addEventListener('click',()=>{state.saved=state.saved.filter(x=>x!==s);renderSaved();autoFit();render();const left=$('savedList').querySelectorAll('button');(left[Math.min(j,left.length-1)]||$('save')).focus()});
+ li.append(label,del);return li}))}
+function addSaved(T){if(state.saved.length>=MAX_SAVED||state.saved.some(s=>s.T===T))return;const slot=STYLES.findIndex((_,k)=>!state.saved.some(s=>s.slot===k));state.saved.push({T,slot})}
+
+/* ---------- plotting ---------- */
+const FONT='system-ui,-apple-system,"Segoe UI",sans-serif',SERIF='Georgia,"Times New Roman",serif';
+// Draw centered text whose parts alternate between plain and [italic symbol, subscript].
+function richText(ctx,parts,cx,y,size){const f=p=>typeof p==='string'?size+'px '+FONT:'italic '+(size+1)+'px '+SERIF;ctx.textAlign='left';
+ const w=p=>{ctx.font=f(p);if(typeof p==='string')return ctx.measureText(p).width;let q=ctx.measureText(p[0]).width;if(p[1]){ctx.font='italic '+(size-2)+'px '+SERIF;q+=ctx.measureText(p[1]).width}return q};
+ let x=cx-parts.reduce((s,p)=>s+w(p),0)/2;for(const p of parts){const full=w(p);ctx.font=f(p);if(typeof p==='string')ctx.fillText(p,x,y);else{ctx.fillText(p[0],x,y);if(p[1]){const q=ctx.measureText(p[0]).width;ctx.font='italic '+(size-2)+'px '+SERIF;ctx.fillText(p[1],x+q,y+3)}}x+=full}}
+function draw(v){
+ const canvas=$('plot'+v.suffix),rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;if(w<40||h<40)return;
+ const dpr=Math.min(3,window.devicePixelRatio||1),pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
+ const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+ const narrow=w<470,L=narrow?58:72,R=18,TOP=31,B=46,pW=w-L-R,pH=h-TOP-B,bottom=TOP+pH,[x0,x1]=v.x,[y0,y1]=v.y,log=state.log;
+ const X=x=>L+pW*(log?Math.log(Math.max(x,1e-12)/x0)/Math.log(x1/x0):x/x1);
+ // Keep far off-scale values finite so that clipped lines still draw correctly.
+ const Y=m=>{const f=log?Math.log(Math.max(m,1e-300)/y0)/Math.log(y1/y0):m/y1;return bottom-pH*Math.max(-20,Math.min(20,f))};
+ v.geom={L,TOP,pW,pH};
+ ctx.save();ctx.beginPath();ctx.rect(L,TOP,pW,pH);ctx.clip();
+ const isW=v===views.wavelength,bands=[['UV',0,UV,'#f5f0fb','#654392'],['Visible',UV,IR,null,'#345e63'],['Infrared',IR,MICRO,'#fbf1ee','#935d45'],['Microwave',MICRO,Infinity,'#f0f3e6','#5c6b2c']].map(b=>{let a=b[1],c=b[2];if(!isW)[a,c]=[c===Infinity?0:equivalent(c),equivalent(a)];return {t:b[0],lo:a,hi:c,fill:b[3],col:b[4],l:Math.max(L,a<=x0?L:X(a)),r:c>=x1?L+pW:X(c)}});
+ if(state.labels)for(const b of bands){if(b.r<=b.l)continue;ctx.globalAlpha=1;if(b.fill)ctx.fillStyle=b.fill;else{const gl=X(b.lo),gr=X(b.hi),g=ctx.createLinearGradient(gl,0,gr,0);for(const [pos,col] of [[0,'#c1a4ed'],[.18,'#9caff5'],[.36,'#97d3ef'],[.53,'#9ed7a9'],[.68,'#f1e39a'],[.82,'#f6be93'],[1,'#f1a0a0']]){const l=UV+pos*(IR-UV);g.addColorStop(Math.max(0,Math.min(1,(X(isW?l:equivalent(l))-gl)/(gr-gl))),col)}ctx.globalAlpha=.52;ctx.fillStyle=g}ctx.fillRect(b.l,TOP,b.r-b.l,pH);ctx.globalAlpha=1}
+ // A common power of ten in the axis title keeps linear tick labels short and exact.
+ const e=!log&&(y1>=1e4||y1<.01)?Math.floor(Math.log10(y1)*(1+1e-12)):0;
+ const xt=log?logTicks(x0,x1,narrow?4:7,true):linTicks(x1,narrow?4:6).map(t=>[t,trim(t)]),yt=log?logTicks(y0,y1,8,false):linTicks(y1,5).map(t=>[t,trim(t/10**e)]);
+ ctx.lineWidth=1;for(const [t,s] of yt){ctx.strokeStyle=s?'#d5dfe5':'#eaeff2';ctx.beginPath();ctx.moveTo(L,Y(t));ctx.lineTo(L+pW,Y(t));ctx.stroke()}
+ for(const [t,s] of xt){ctx.strokeStyle=s?'#d5dfe5':'#eaeff2';ctx.beginPath();ctx.moveTo(X(t),TOP);ctx.lineTo(X(t),bottom);ctx.stroke()}
+ // Uniform sampling on screen, plus extra points around the peak.
+ function points(T,f=v.density){const N=Math.max(600,Math.ceil(pW*2)),n=scaleOf(v,T),xs=[],lp=v.peak(T);for(let k=0;k<=N;k++)xs.push(log?x0*(x1/x0)**(k/N):x1*k/N);for(let k=1;k<=220;k++){const l=lp*k/35;if(l>x0&&l<x1)xs.push(l)}xs.sort((a,b)=>a-b);return xs.map(x=>[X(x),Y(f(x,T)/n)])}
+ function trace(p){ctx.beginPath();p.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y))}
+ const active=points(state.T),n=scaleOf(v,state.T);
+ if(state.area){trace(active);ctx.lineTo(L+pW,bottom);ctx.lineTo(L,bottom);ctx.closePath();ctx.fillStyle='rgba(8,124,137,.16)';ctx.fill()}
+ if(state.link){const a=v.probe/STRIP,b=v.probe*STRIP;ctx.beginPath();ctx.moveTo(X(a),bottom);for(let k=0;k<=40;k++){const x=a+(b-a)*k/40;ctx.lineTo(X(x),Y(v.density(x,state.T)/n))}ctx.lineTo(X(b),bottom);ctx.closePath();ctx.fillStyle=STRIP_COLOR;ctx.fill()}
+ for(const [on,f,col,dash] of [[state.rj,v.rj,RJ_COLOR,[10,3,2,3]],[state.wien,v.wien,WIEN_COLOR,[3,3]]])if(on){trace(points(state.T,f));ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash(dash);ctx.stroke()}
+ const saved=state.saved.map(s=>({T:s.T,style:STYLES[s.slot],p:points(s.T)}));
+ for(const s of saved){trace(s.p);ctx.strokeStyle=s.style[0];ctx.lineWidth=2.2;ctx.setLineDash(s.style[1]);ctx.stroke()}ctx.setLineDash([]);
+ trace(active);ctx.strokeStyle=ACTIVE;ctx.lineWidth=3;ctx.stroke();
+ if(state.values){
+  const lp=v.peak(state.T),mp=peakHeight(v,state.T);
+  if(inX(v,lp)&&mp<=y1&&mp>=y0){ctx.setLineDash([4,4]);ctx.strokeStyle='#42757b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(lp),bottom);ctx.lineTo(X(lp),Y(mp));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff';ctx.strokeStyle=ACTIVE;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(lp),Y(mp),5,0,2*Math.PI);ctx.fill();ctx.stroke()}
+  if(inX(v,v.probe)){const x=X(v.probe);ctx.lineWidth=1.4;ctx.strokeStyle='#213b4a';ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x,TOP);ctx.lineTo(x,bottom);ctx.stroke();ctx.setLineDash([]);
+   const dot=(m,col)=>{const y=Y(m);if(y<TOP||y>bottom+.5)return;ctx.fillStyle=col;ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,4,0,2*Math.PI);ctx.fill();ctx.stroke()};
+   for(const s of saved)dot(v.density(v.probe,s.T)/scaleOf(v,s.T),s.style[0]);dot(v.density(v.probe,state.T)/n,'#213b4a')}
+ }
+ // Label curves near their highest visible point, nudging labels apart.
+ if(saved.length){const boxes=[];ctx.font='600 12px '+FONT;ctx.textBaseline='middle';ctx.textAlign='left';ctx.lineJoin='round';
+  for(const c of [{T:state.T,style:[ACTIVE],p:active},...saved.filter(s=>s.T!==state.T)]){let best=null;for(const q of c.p)if(q[1]>=TOP&&q[1]<=bottom&&(!best||q[1]<best[1]))best=q;if(!best||bottom-best[1]<6)continue;
+   const t=fmtT(c.T),tw=ctx.measureText(t).width;let x=best[0]+10,y=Math.max(TOP+9,best[1]-9);if(x+tw>L+pW-4)x=best[0]-10-tw;
+   const hit=()=>boxes.some(b=>x<b[0]+b[2]+4&&b[0]<x+tw+4&&Math.abs(y-b[1])<15);for(let k=0;k<12&&hit();k++)y+=15;
+   if(y>bottom-6)continue;boxes.push([x,y,tw]);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4;ctx.strokeText(t,x,y);ctx.fillStyle=c.style[0];ctx.fillText(t,x,y)}}
+ ctx.restore();
+ ctx.strokeStyle='#516977';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(L,TOP);ctx.lineTo(L,bottom);ctx.lineTo(L+pW,bottom);ctx.stroke();
+ ctx.font=(narrow?'10':'11')+'px '+FONT;ctx.fillStyle='#486070';ctx.textBaseline='top';ctx.textAlign='center';
+ for(const [t,s] of xt)if(s)ctx.fillText(s,X(t),bottom+7);
+ ctx.textAlign='right';ctx.textBaseline='middle';for(const [t,s] of yt)if(s)ctx.fillText(s,L-6,Y(t));
+ ctx.textBaseline='alphabetic';richText(ctx,[v.name+', ',[v.symbol],' ('+v.unit+')'],L+pW/2,h-6,12);
+ ctx.save();ctx.translate(14,TOP+pH/2);ctx.rotate(-Math.PI/2);richText(ctx,state.norm?[['M',v.symbol],' / peak ',['M',v.symbol]]:['Exitance ',['M',v.symbol],' ('+(e?'10'+sup(e)+' ':'')+v.densityUnit+')'],0,0,12);ctx.restore();
+ if(state.labels){ctx.font='11px '+FONT;ctx.textAlign='center';ctx.textBaseline='bottom';for(const b of bands)if(b.r-b.l>ctx.measureText(b.t).width+6){ctx.fillStyle=b.col;ctx.fillText(b.t,(b.l+b.r)/2,TOP-6)}}
+ canvas.setAttribute('aria-label','Blackbody spectral exitance versus '+v.name.toLowerCase()+' for '+state.T+' kelvin on '+(log?'logarithmic':'linear')+' axes'+(state.norm?', normalized to each peak':'')+'. Peak at '+fmt(v.peak(state.T),5)+' '+v.spoken+'. Saved curves: '+(state.saved.map(s=>s.T+' kelvin').join(', ')||'none')+'. Horizontal range '+fmt(x0)+' to '+fmt(x1)+' '+v.spoken+'.');
+}
+
+/* ---------- interaction ---------- */
+const TOGGLES=[['showValues','values'],['showLabels','labels'],['showArea','area'],['rj','rj'],['wien','wien'],['norm','norm'],['link','link']];
+const ZOOMS=[['xIn','x',.65],['xOut','x',1/.65],['yIn','y',.65],['yOut','y',1/.65]];
+const kindOf=v=>v===views.wavelength?'wavelength':'frequency';
+function setProbe(v,x){v.follow=false;v.probe=x;state.master=kindOf(v);render()}
+function setLog(on){state.log=on;fitAll();render()}
+function bindView(v){
+ const el=id=>$(id+v.suffix),canvas=el('plot');
+ const probeAt=e=>setProbe(v,fromFrac(v,(e.clientX-canvas.getBoundingClientRect().left-v.geom.L)/v.geom.pW));
+ canvas.addEventListener('pointerdown',e=>{if(!v.geom||!state.values||e.button)return;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,g=v.geom;if(x<g.L||x>g.L+g.pW||y<g.TOP||y>g.TOP+g.pH)return;
+  // On touch, wait for a tap or sideways drag so that vertical swipes only scroll.
+  if(e.pointerType==='touch'){v.touch=e.clientX;return}
+  v.dragging=true;canvas.setPointerCapture(e.pointerId);probeAt(e)});
+ canvas.addEventListener('pointermove',e=>{if(v.touch!==null&&Math.abs(e.clientX-v.touch)>5){v.touch=null;v.dragging=true}if(v.dragging)probeAt(e)});
+ canvas.addEventListener('pointerup',e=>{if(v.touch!==null)probeAt(e);v.touch=null;v.dragging=false});
+ for(const evt of ['pointercancel','lostpointercapture'])canvas.addEventListener(evt,()=>{v.touch=null;v.dragging=false});
+ for(const [id,a,k] of ZOOMS)el(id).addEventListener('click',()=>zoom(v,a,k));
+ el('followPeak').addEventListener('change',e=>{v.follow=e.target.checked;state.master=kindOf(v);render()});
+ el('probeSlider').addEventListener('input',e=>setProbe(v,fromFrac(v,+e.target.value/1000)));
+ el('offBtn').addEventListener('click',()=>{if(v.remedy==='log')setLog(true);else{v.manual=false;fitView(v);render()}});
+ new ResizeObserver(schedule).observe(canvas);
+}
+$('temperature').addEventListener('change',commitTemp);$('temperature').addEventListener('keydown',e=>{if(e.key==='Enter')commitTemp()});
+$('tempSlider').addEventListener('input',e=>{const T=TMIN*(TMAX/TMIN)**(+e.target.value/TSTEPS);setTemp(T>=1000?Math.round(T):+T.toPrecision(4))});
+document.querySelectorAll('[data-temp]').forEach(b=>b.addEventListener('click',()=>setTemp(+b.dataset.temp)));
+$('lock').addEventListener('click',()=>{state.locked=!state.locked;autoFit();render()});
+$('fit').addEventListener('click',()=>{fitAll();render()});
+$('scaleLin').addEventListener('change',()=>setLog(false));$('scaleLog').addEventListener('change',()=>setLog(true));
+for(const [id,key] of TOGGLES)$(id).addEventListener('change',e=>{state[key]=e.target.checked;if(key==='norm')fitAll();render()});
+for(const kind of ['wavelength','frequency'])$(kind==='wavelength'?'showWavelength':'showFrequency').addEventListener('change',e=>{views[kind].shown=e.target.checked;render()});
+for(const id of ['bandA','bandB'])$(id).addEventListener('input',renderBand);
+for(const v of Object.values(views))bindView(v);
+$('save').addEventListener('click',()=>{addSaved(state.T);renderSaved();autoFit();render()});
+$('clear').addEventListener('click',()=>{state.saved=[];renderSaved();autoFit();render();$('save').focus()});
+$('reset').addEventListener('click',()=>{Object.assign(state,DEFAULTS,{saved:[]});$('bandA').value=400;$('bandB').value=700;$('tempNote').textContent='';resetViews();renderSaved();fitAll();render()});
+$('download').addEventListener('click',()=>{
+ const temps=allT(),shown=Object.entries(views).filter(([,v])=>v.shown),header=[];if(!shown.length)return;
+ for(const [kind,v] of shown){const unit=kind==='wavelength'?'um':'THz';header.push(kind+'_'+unit,...temps.map((t,j)=>(j?'saved_'+j:'current')+'_T'+t+'_M_'+kind+'_MW_m-2_'+unit+'-1'))}
+ const rows=[header.join(',')];
+ for(let j=0;j<=1000;j++){const row=[];for(const [,v] of shown){const x=state.log?v.x[0]*(v.x[1]/v.x[0])**(j/1000):j*v.x[1]/1000;row.push(x.toPrecision(10),...temps.map(t=>v.density(x,t).toPrecision(10)))}rows.push(row.join(','))}
+ const url=URL.createObjectURL(new Blob([rows.join('\n')+'\n'],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='blackbody_spectra.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
+});
+
+/* ---------- shareable settings, e.g. ?T=3000&saved=6000,288&scale=log ---------- */
+function shareLink(){const q=new URLSearchParams({T:state.T});if(state.saved.length)q.set('saved',state.saved.map(s=>s.T).join(','));if(state.log)q.set('scale','log');for(const k of ['norm','rj','wien','link'])if(state[k])q.set(k,'1');
+ const w=views.wavelength,f=views.frequency;if(w.shown!==f.shown)q.set('plot',w.shown?'wavelength':'frequency');
+ if(state.link)q.set('master',state.master);if(!w.follow&&!(state.link&&state.master!=='wavelength'))q.set('lambda',+w.probe.toPrecision(6));if(!f.follow&&!(state.link&&state.master!=='frequency'))q.set('nu',+f.probe.toPrecision(6));
+ return location.href.split(/[?#]/)[0]+'?'+q.toString().replace(/%2C/g,',')}
+function loadLink(){const q=new URLSearchParams(location.search),num=s=>s===null||s.trim()===''?NaN:Number(s),okT=t=>t>=TMIN&&t<=TMAX,T=num(q.get('T'));
+ if(okT(T))state.T=Math.round(T*1000)/1000;for(const s of (q.get('saved')||'').split(',')){const t=num(s);if(okT(t))addSaved(Math.round(t*1000)/1000)}
+ state.log=q.get('scale')==='log';for(const k of ['norm','rj','wien','link'])state[k]=q.get(k)==='1';if(q.get('master')==='frequency')state.master='frequency';
+ resetViews();const plot=q.get('plot');if(plot==='wavelength')views.frequency.shown=false;if(plot==='frequency')views.wavelength.shown=false;
+ for(const [k,v] of [['lambda',views.wavelength],['nu',views.frequency]]){const x=num(q.get(k));if(x>0&&Number.isFinite(x)){v.probe=x;v.follow=false}}}
+$('share').addEventListener('click',async()=>{const link=shareLink();try{await navigator.clipboard.writeText(link);$('shareNote').textContent='Link copied.'}catch{$('shareBox').hidden=false;$('shareBox').value=link;$('shareBox').select();$('shareNote').textContent='Copy the link below.'}});
+loadLink();renderSaved();fitAll();render();
+</script>
+</body>
+</html>
