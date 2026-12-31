@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plinko Lab: The Galton Board</title>
+<style>
+:root{color-scheme:light;--ink:#12283c;--muted:#526677;--line:#d8e2e8;--bg:#f3f7f9;--accent:#175b85;--focus:#b35c00}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1290px;margin:auto;padding:14px 22px 26px}
+h1{font-size:1.6rem;line-height:1.2;margin:0;letter-spacing:-.02em}h2{font-size:1.05rem;margin:0 0 8px}p{margin:6px 0}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin-bottom:10px}.muted{color:var(--muted)}.small{font-size:.83rem}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 2px 8px #223d5310;min-width:0}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:14px;align-items:start}.side{position:sticky;top:10px}
+button,input,select{font:inherit;color:inherit}button,select,input[type=number]{border:1px solid #9fb4c1;border-radius:7px;background:#fff;padding:6px 10px;min-height:34px}
+button{cursor:pointer;font-weight:600}button:hover:not(:disabled){background:#eaf3f8}button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.primary:hover:not(:disabled){background:#114a6d}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0}input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.field{margin-bottom:10px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row.between{justify-content:space-between}.field input[type=number]{width:78px;padding:6px 7px;text-align:right}.field .row.between{flex-wrap:nowrap}#seed{width:118px!important}.options select{max-width:100%}
+.chips button{padding:3px 9px;min-height:28px;font-size:.82rem}.check{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.buttons{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}#drop{flex:1 1 100%}
+canvas{display:block;width:100%}#board{height:clamp(200px,39vh,340px)}#hist{height:clamp(230px,39vh,330px)}#conv{height:210px}
+.nobar{padding:16px;text-align:center;background:#f5f8fa;border-radius:8px;margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:.82rem;margin:4px 0 8px;color:#33495a}.legend svg{margin-right:5px;vertical-align:middle}
+.options{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px;font-size:.9rem}.options .row{gap:7px 16px}.lead{font-weight:650;min-width:76px}
+.note{font-size:.85rem;color:#7d4300;margin:6px 0 0}.note:empty{display:none}
+#trace{font-size:.88rem;border-left:4px solid #b3261e;padding:2px 0 2px 10px;margin:0 0 8px}#trace b.seq{font-family:ui-monospace,Consolas,monospace;letter-spacing:.08em;overflow-wrap:anywhere}
+#status{font-size:.86rem;min-height:1.3em;margin:4px 0}.undo{background:#fff8ec;border:1px solid #dba75c;border-radius:8px;padding:7px 9px;font-size:.84rem}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.stats div{background:#f0f5f8;border-radius:8px;padding:8px 10px;font-size:.8rem;color:var(--muted)}.stats strong{display:block;color:var(--ink);font-size:1.08rem;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;font-weight:650}details[open] summary{margin-bottom:8px}.scroll{max-height:420px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}td,th{padding:4px 8px;text-align:right;border-bottom:1px solid #e3eaee}thead th{position:sticky;top:0;background:#fff}
+.formula{font-family:Georgia,serif;font-size:1.08rem;margin:8px 0}li{margin:6px 0}ol{padding-left:20px;margin:0}#shareBox{width:100%;margin-top:6px;padding:6px;border:1px solid #9fb4c1;border-radius:6px;font-size:.8rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}i.v{font-family:Georgia,serif}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr) 250px;gap:10px}main{padding:10px 12px}}
+@media(max-width:700px){.lab,.lower{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}main{padding:8px}.panel{padding:10px}#drop{flex:1 1 40%}.lead{min-width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Plinko Lab: The Galton Board</h1><span class="muted">How independent left/right choices build a binomial distribution</span></header>
+<div class="lab">
+<section class="panel" aria-label="Board and histogram">
+<canvas id="board" role="img" aria-label="Galton board"></canvas>
+<p id="noBoard" class="nobar" hidden></p>
+<canvas id="hist" role="img" aria-label="Histogram"></canvas>
+<div id="legend" class="legend"></div>
+<div id="trace" hidden></div>
+<div class="options">
+<div class="row"><span class="lead">Axes</span>
+<label class="check">Vertical <select id="scale"><option value="fraction">Fraction of balls</option><option value="count">Number of balls</option></select></label>
+<label class="check"><input type="checkbox" id="log"> Log scale</label>
+<label class="check">Horizontal <select id="coord"><option value="k">Right turns, k</option><option value="x">Displacement, x = 2k − n</option></select></label>
+<label class="check" id="rangeWrap" hidden>Range <select id="range"><option value="full">All bins</option><option value="near">Mean ± 5 SD</option></select></label></div>
+<div class="row"><span class="lead">Theory</span>
+<label class="check"><input type="checkbox" id="exact" checked> Exact binomial</label>
+<label class="check"><input type="checkbox" id="bars"> Expected scatter (±1 SD)</label>
+<label class="check"><input type="checkbox" id="normal"> Normal approximation</label>
+<label class="check"><input type="checkbox" id="poisson"> Poisson approximation</label></div>
+<div class="row"><span class="lead">Show</span>
+<label class="check"><input type="checkbox" id="markers" checked> Mean and ±1 SD</label>
+<label class="check"><input type="checkbox" id="paths"> Number of paths C(n,k) in bins</label>
+<label class="check"><input type="checkbox" id="showPrev" disabled> Previous run</label></div>
+</div>
+<p id="approxNote" class="note"></p>
+</section>
+<aside class="panel side" aria-label="Controls">
+<div class="field"><div class="row between"><label for="rowsNum">Rows, n</label><input id="rowsNum" type="number" min="1" max="1000" step="1" value="12"></div><input id="rows" type="range" min="1" max="30" value="12" aria-label="Rows, 1 to 30">
+<div class="row chips"><span class="small muted">Large n:</span><button data-n="100">100</button><button data-n="300">300</button><button data-n="1000">1000</button></div></div>
+<div class="field"><div class="row between"><label for="probNum">Right-turn probability, p</label><input id="probNum" type="number" min="0" max="1" step="0.01" value="0.5"></div><input id="prob" type="range" min="0" max="1" step=".01" value=".5" aria-label="Right-turn probability"></div>
+<div class="field row between"><label for="batch">Balls per drop</label><select id="batch"><option>1</option><option>10</option><option>100</option><option selected>1000</option><option>10000</option></select></div>
+<div class="field"><div class="row between"><label class="check"><input type="checkbox" id="animate" checked> Animate</label><span class="small muted">Speed <output id="speedOut" for="speed">5</output> of 10</span></div><input id="speed" type="range" min="1" max="10" value="5" aria-label="Animation speed"></div>
+<div class="buttons"><button id="drop" class="primary">Drop balls</button><button id="one">Trace one ball</button><button id="pause" disabled>Pause</button><button id="finish" disabled>Finish now</button><button id="clear">Clear data</button><button id="reset">Reset all</button></div>
+<div id="status"></div><div id="undoBox" class="undo" hidden><span id="undoText"></span> <button id="undo" style="padding:3px 9px;min-height:28px">Undo</button></div>
+<div class="field" style="margin-top:10px"><div class="row between"><label for="seed">Random seed</label><input id="seed" type="number" min="0" max="4294967295" step="1" placeholder="random"></div><p class="small muted" id="seedNote"></p></div>
+<button id="share">Copy link to this run</button><div id="shareNote" class="small muted" role="status"></div><input id="shareBox" readonly hidden aria-label="Link to this run">
+</aside>
+</div>
+<div class="lower">
+<section class="panel"><h2>Statistics</h2><div id="stats" class="stats"></div><p class="small muted" id="chiNote"></p></section>
+<section class="panel"><h2>Convergence of the sample mean</h2><canvas id="conv" role="img" aria-label="Sample mean against number of balls"></canvas><p class="small muted">Green line: model mean. Shaded band: ±<i class="v">σ</i>/√<i class="v">N</i>, the standard error expected after <i class="v">N</i> balls. At any given <i class="v">N</i>, about two-thirds of runs lie inside the band.</p></section>
+<details class="panel"><summary>The physics behind the board</summary>
+<p><b>Microstates and macrostates.</b> One path, such as LRRLR, is a microstate. With <i class="v">k</i> right turns it has probability <i class="v">p<sup>k</sup></i>(1−<i class="v">p</i>)<sup><i class="v">n</i>−<i class="v">k</i></sup>. The bin <i class="v">k</i> is a macrostate, and C(<i class="v">n</i>,<i class="v">k</i>) different paths lead to it:</p>
+<p class="formula">P(<i>k</i>) = C(<i>n</i>,<i>k</i>) <i>p<sup>k</sup></i> (1−<i>p</i>)<sup><i>n</i>−<i>k</i></sup>, &nbsp; C(<i>n</i>,<i>k</i>) = <i>n</i>! / [<i>k</i>! (<i>n</i>−<i>k</i>)!]</p>
+<p>The mean is <i class="v">np</i> and the variance is <i class="v">σ</i>² = <i class="v">np</i>(1−<i class="v">p</i>). For <i class="v">p</i> = ½ every path is equally likely, so the middle bins fill up only because more paths end there.</p>
+<p><b>Random walk and diffusion.</b> Count each right turn as +1 and each left turn as −1. The displacement <i class="v">x</i> = 2<i class="v">k</i> − <i class="v">n</i> has mean <i class="v">n</i>(2<i class="v">p</i>−1) and variance 4<i class="v">np</i>(1−<i class="v">p</i>). For <i class="v">p</i> = ½ this gives ⟨<i class="v">x</i>²⟩ = <i class="v">n</i>, so the spread grows as the square root of the number of steps. That is diffusion: ⟨<i class="v">x</i>²⟩ = 2<i class="v">Dt</i>, with <i class="v">D</i> = ½ in units of one step length squared per step time.</p>
+<p><b>Large <i class="v">n</i>.</b> Stirling's approximation turns the binomial into a normal distribution near its peak, and the relative width <i class="v">σ</i>/<i class="v">n</i> = √[<i class="v">p</i>(1−<i class="v">p</i>)/<i class="v">n</i>] shrinks as 1/√<i class="v">n</i>. This is why macroscopic systems have sharply defined averages. If instead <i class="v">p</i> is small and <i class="v">np</i> stays fixed, the limit is the Poisson distribution, e<sup>−<i class="v">np</i></sup>(<i class="v">np</i>)<sup><i class="v">k</i></sup>/<i class="v">k</i>!.</p>
+<p><b>Scatter in a histogram.</b> After <i class="v">N</i> balls, the count in bin <i class="v">k</i> has mean <i class="v">N</i>P(<i class="v">k</i>) and standard deviation √{<i class="v">N</i>P(<i class="v">k</i>)[1−P(<i class="v">k</i>)]}. The chi-square statistic combines these mismatches over all bins.</p>
+<p class="small muted">This is a model of independent choices, not a mechanical simulation. On a real board, successive bounces are partly correlated.</p></details>
+<details class="panel"><summary>Guided investigations</summary><ol>
+<li>Set 5 rows and press <b>Trace one ball</b> several times. Can two different paths end in the same bin? Turn on the number of paths and check that they add up to 2⁵.</li>
+<li>Drop 10, 100, and 1000 balls with the expected scatter shown. Roughly what fraction of bars should fall within ±1 SD of the exact values?</li>
+<li>Watch the convergence plot as you add balls. How many more balls do you need to halve the standard error of the mean?</li>
+<li>Switch to displacement and use <i class="v">p</i> = 0.5. How does the model SD change from 4 to 16 rows? Relate this to diffusion.</li>
+<li>Now set <i class="v">p</i> = 0.6. How do the drift and the spread each grow with the number of rows? Which wins for large <i class="v">n</i>?</li>
+<li>Compare <i class="v">n</i> = 30, 100, 300, and 1000 while showing all bins. How does the relative width shrink? What does this suggest for 10²³ steps?</li>
+<li>Show the normal approximation on a log scale at <i class="v">n</i> = 12 and <i class="v">n</i> = 30. Why is it a parabola, and where does it fail?</li>
+<li>Set <i class="v">n</i> = 100 and <i class="v">p</i> = 0.03. Which approximation is better, normal or Poisson? What about <i class="v">p</i> = 0.5?</li>
+<li>Everyone in a group enters the same seed, then a different one. Compare your chi-square values. How often should the p-value fall below 0.05?</li></ol></details>
+</div>
+<details class="panel" id="tableBox" style="margin-top:14px"><summary>Numerical distribution and CSV export</summary><p class="small muted" id="tableNote"></p><div class="scroll"><table><thead><tr><th scope="col">k</th><th scope="col">x = 2k − n</th><th scope="col">Paths C(n,k)</th><th scope="col">Count</th><th scope="col">Observed fraction</th><th scope="col">Exact probability</th></tr></thead><tbody id="data"></tbody></table></div><div class="buttons"><button id="csv">Export CSV</button></div></details>
+<p class="small muted">Changing the rows, probability, or seed starts a new sample. An animated drop draws at most 100 balls, so in a drop of 10,000 each ball you see stands for 100. Every ball is still sampled independently. All calculations are local.</p>
+<div id="live" class="sr" role="status"></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const NMAX=1000,NBOARD=30,VISIBLE=100;
+const COL={obs:'#287ca8',ball:'#b3261e',exact:'#e08a1e',normal:'#7845a0',poisson:'#6b5b1e',model:'#267b50',sample:'#0d3d59',prev:'#6d7f8c'};
+const CHECKS=['log','exact','bars','normal','poisson','markers','paths','showPrev'],SELECTS=['scale','coord','range'];
+let n=12,p=.5,q=[],counts=[],N=0,sum=0,history=[],nextMark=1;
+let queue=[],balls=[],trace=null,batchSize=0,batchDone=0,paused=false,raf=0,last=0,wait=0;
+let seed=0,rng=null,prev=null;
+
+/* ---------- random numbers (sfc32, seeded) ---------- */
+function makeRng(s){let a=s>>>0,b=0x9e3779b9,c=0x243f6a88,d=1;const f=()=>{const t=(a+b|0)+d|0;d=d+1|0;a=b^b>>>9;b=c+(c<<3)|0;c=(c<<21|c>>>11)+t|0;return (t>>>0)/4294967296};for(let i=0;i<20;i++)f();return f}
+function reseed(){const v=$('seed').value.trim(),s=Number(v);const fixed=v!==''&&Number.isInteger(s)&&s>=0&&s<=4294967295;seed=fixed?s:Math.floor(Math.random()*1e6);rng=makeRng(seed);
+ $('seedNote').textContent=(v!==''&&!fixed?'Use a whole number from 0 to 4,294,967,295. ':'')+(fixed?'Repeats exactly for the same n, p, and number of balls.':'This run uses seed '+seed+'.')}
+function fall(path){let k=0;for(let i=0;i<n;i++){if(rng()<p)k++;if(path)path.push(k)}return k}
+
+/* ---------- probability ---------- */
+const LF=[0];for(let i=1;i<=NMAX;i++)LF.push(LF[i-1]+Math.log(i));
+const lnC=k=>LF[n]-LF[k]-LF[n-k];
+function binomial(){return Array.from({length:n+1},(_,k)=>p===0?+(k===0):p===1?+(k===n):Math.exp(lnC(k)+k*Math.log(p)+(n-k)*Math.log1p(-p)))}
+const poissonP=k=>{const m=n*p;return m===0?+(k===0):Math.exp(-m+k*Math.log(m)-LF[k])};
+const mu=()=>n*p,sd=()=>Math.sqrt(n*p*(1-p));
+const normalP=k=>Math.exp(-.5*((k-mu())/sd())**2)/(sd()*Math.sqrt(2*Math.PI));
+// Upper regularized incomplete gamma function Q(a, x).
+function gammaQ(a,x){if(x<=0)return 1;let g=0;{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=a,t=a+5.5;t-=(a+.5)*Math.log(t);let s=1.000000000190015;for(const v of c)s+=v/++y;g=-t+Math.log(2.5066282746310005*s/a)}
+ if(x<a+1){let s=1/a,d=s,k=a;for(let i=0;i<1000;i++){d*=x/++k;s+=d;if(d<s*1e-12)break}return 1-s*Math.exp(-x+a*Math.log(x)-g)}
+ let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<1000;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return Math.exp(-x+a*Math.log(x)-g)*h}
+// Pool neighboring bins until each group expects at least five balls.
+function chiSquare(){const g=[];let o=0,e=0;for(let k=0;k<=n;k++){o+=counts[k];e+=q[k]*N;if(e>=5){g.push([o,e]);o=e=0}}if(!g.length)return null;g[g.length-1][0]+=o;g[g.length-1][1]+=e;if(g.length<2)return null;const x=g.reduce((s,[a,b])=>s+(a-b)**2/b,0),dof=g.length-1;return {x,dof,P:gammaQ(dof/2,x/2)}}
+
+/* ---------- sample ---------- */
+function record(k){counts[k]++;N++;sum+=k;if(N>=nextMark){history.push([N,sum/N]);nextMark=Math.max(N+1,Math.ceil(N*1.03))}}
+function emptySample(){counts=Array(n+1).fill(0);N=sum=0;history=[];nextMark=1;q=binomial()}
+function haltAnimation(){cancelAnimationFrame(raf);raf=0;queue=[];balls=[];paused=false;batchSize=batchDone=0}
+function newSample(remember=true){if(remember&&N>0){prev={n,p,seed,seedText:$('seed').value,counts:counts.slice(),N,sum,history:history.slice(),q:q.slice()}}haltAnimation();trace=null}
+// Set n and p together, resizing the data before anything is drawn.
+function configure(newN,newP){newSample();n=newN;p=newP;reseed();emptySample();sync();drawAll()}
+function sync(){$('rowsNum').value=n;$('rows').value=Math.min(n,30);$('probNum').value=+p.toFixed(4);$('prob').value=p;const big=n>NBOARD;$('animate').disabled=big;$('one').disabled=big;$('paths').disabled=big;$('rangeWrap').hidden=!big;$('board').hidden=big;$('noBoard').hidden=!big;$('noBoard').textContent='The board is drawn for up to 30 rows. With '+n+' rows, balls are sampled directly into the histogram.';$('speed').disabled=big}
+function restore(){const r=prev,cur=N>0?{n,p,seed,seedText:$('seed').value,counts:counts.slice(),N,sum,history:history.slice(),q:q.slice()}:null;haltAnimation();trace=null;({n,p,seed,N,sum}=r);counts=r.counts.slice();history=r.history.slice();q=r.q.slice();nextMark=Math.max(N+1,Math.ceil(N*1.03));$('seed').value=r.seedText;reseed();seed=r.seed;rng=makeRng(seed);for(let i=N*n;i>0;i--)rng();if(r.seedText==='')$('seedNote').textContent='This run uses seed '+seed+'.';prev=cur;sync();drawAll()}
+function drop(m){
+ const animate=$('animate').checked&&n<=NBOARD;
+ if(!animate){flush();if(m===1&&n<=NBOARD){const path=[0],k=fall(path);record(k);trace={a:path,t:Infinity}}else{trace=null;for(let i=0;i<m;i++)record(fall())}announce();drawAll();return}
+ if(!queue.length&&!balls.length){batchSize=batchDone=0;wait=0}
+ batchSize+=m;const v=Math.min(m,VISIBLE);if(m>1)trace=null;
+ for(let i=0;i<v;i++){const size=Math.floor((i+1)*m/v)-Math.floor(i*m/v),path=[0],ks=[fall(path)];for(let j=1;j<size;j++)ks.push(fall());queue.push({a:path,ks,t:0,traced:m===1})}
+ paused=false;start();drawAll()}
+function land(b){for(const k of b.ks)record(k);batchDone+=b.ks.length}
+function flush(){for(const b of balls.concat(queue)){land(b);if(b.traced)trace={a:b.a,t:Infinity}}queue=[];balls=[];cancelAnimationFrame(raf);raf=0;paused=false;batchSize=batchDone=0}
+function start(){if(!raf&&!paused){last=performance.now();raf=requestAnimationFrame(tick)}}
+function tick(t){
+ const dt=Math.min(50,Math.max(0,t-last)),rowMs=600/+$('speed').value;last=t;wait-=dt;
+ // Release balls one at a time at slightly irregular intervals.
+ while(queue.length&&wait<=0){const b=queue.shift();b.t=Math.min(.5,-wait/rowMs);balls.push(b);if(b.traced)trace=b;wait+=rowMs*(.55+.5*Math.random())}
+ for(const b of balls)b.t+=dt/rowMs;
+ let landed=false;while(balls.length&&balls[0].t>=n+.8){land(balls.shift());landed=true}
+ if(!queue.length&&!balls.length){raf=0;batchSize=batchDone=0;announce();drawAll();return}
+ if(landed)drawAll();else drawBoard();
+ raf=requestAnimationFrame(tick)}
+function announce(){$('live').textContent=N.toLocaleString('en-US')+' balls collected. Sample mean '+toCoord(sum/N).toFixed(3)+', model mean '+toCoord(mu()).toFixed(3)+'.'}
+
+/* ---------- drawing helpers ---------- */
+const FONT='system-ui,-apple-system,"Segoe UI",sans-serif';
+const sup=e=>String(e).replace(/[-0-9]/g,c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]);
+const big=v=>v.toLocaleString('en-US');
+const walk=()=>$('coord').value==='x',toCoord=k=>walk()?2*k-n:k;
+function sci(v,d=3){if(v===0)return '0';const [m,e]=v.toExponential(d-1).split('e');return m+' × 10'+sup(+e)}
+function prob(v){return v===0?'0':v<1e-4?sci(v):v.toFixed(6)}
+function pathsText(k){if(n<=NBOARD)return big(Math.round(Math.exp(lnC(k))));const l=lnC(k)/Math.LN10,e=Math.floor(l+1e-9);return l<9?big(Math.round(10**l)):(10**(l-e)).toFixed(2)+' × 10'+sup(e)}
+function prepare(id){const c=$(id),r=c.getBoundingClientRect(),w=r.width,h=r.height;if(w<40||h<40)return null;const s=Math.min(3,window.devicePixelRatio||1),a=Math.round(w*s),b=Math.round(h*s);if(c.width!==a||c.height!==b){c.width=a;c.height=b}const ctx=c.getContext('2d');ctx.setTransform(s,0,0,s,0,0);ctx.clearRect(0,0,w,h);ctx.setLineDash([]);return {ctx,w,h}}
+// The board and histogram share this horizontal scale, so bins line up.
+function xScale(w){const L=w<480?46:62,R=12;let a=0,b=n;if(n>NBOARD&&$('range').value==='near'){const s=Math.max(1,sd());a=Math.max(0,Math.floor(mu()-5*s));b=Math.min(n,Math.ceil(mu()+5*s))}const dx=(w-L-R)/(b-a+1);return {L,R,a,b,dx,X:k=>L+dx*(k-a+.5)}}
+function step125(raw){const e=10**Math.floor(Math.log10(raw)),f=raw/e;return (f<=1.0000001?1:f<=2.0000001?2:f<=5.0000001?5:10)*e}
+function dot(ctx,x,y,r,col){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=col;ctx.fill()}
+
+/* ---------- board ---------- */
+function drawBoard(){if(n>NBOARD)return;const c=prepare('board');if(!c)return;const {ctx,w,h}=c,s=xScale(w),binH=46,top=22,dy=(h-top-binH)/n;
+ const PX=(r,k)=>s.L+s.dx*(k+(n-r)/2+.5),PY=r=>top+r*dy,pr=Math.max(1.6,Math.min(5,s.dx*.14,dy*.2)),br=Math.max(2.4,Math.min(6,s.dx*.22,dy*.4)),lift=pr+br;
+ // Position after t rows: a small hop off each peg, then a drop into the bin.
+ const at=(a,t)=>{if(t>=n)return [PX(n,a[n]),PY(n)-lift+(t-n)*(binH+lift)/.8];const r=Math.floor(t),f=t-r;return [PX(r,a[r])*(1-f)+PX(r+1,a[r+1])*f,PY(r)-lift+dy*(1.9*f*f-.9*f)]};
+ ctx.strokeStyle='#9db0bd';ctx.lineWidth=1.5;for(let j=0;j<=n+1;j++){const x=s.L+s.dx*j;ctx.beginPath();ctx.moveTo(x,h-binH+8);ctx.lineTo(x,h);ctx.stroke()}
+ for(let r=0;r<n;r++)for(let k=0;k<=r;k++)dot(ctx,PX(r,k),PY(r),pr,'#8398ad');
+ if($('paths').checked){ctx.font=(w<480?'9':'11')+'px '+FONT;ctx.fillStyle='#33495a';ctx.textAlign='center';ctx.textBaseline='bottom';for(let k=0;k<=n;k++){let t=pathsText(k);if(ctx.measureText(t).width>s.dx-3){const v=Math.exp(lnC(k)),e=Math.floor(Math.log10(v)+1e-9);t='10'+sup(e);t=ctx.measureText('~'+t).width<=s.dx-1?'~'+t:''}ctx.fillText(t,s.X(k),h-3)}}
+ if(trace){const end=Math.min(trace.t,n+.8);ctx.strokeStyle='rgba(179,38,30,.55)';ctx.lineWidth=2;ctx.beginPath();for(let t=0;;t=Math.min(end,t+.05)){const [x,y]=at(trace.a,t);t===0?ctx.moveTo(x,y):ctx.lineTo(x,y);if(t>=end)break}ctx.stroke()}
+ for(const b of balls){const [x,y]=at(b.a,b.t);dot(ctx,x,y,br,COL.ball)}
+ $('board').setAttribute('aria-label','Galton board with '+n+' rows of pegs feeding '+(n+1)+' bins, which line up with the histogram below.')}
+
+/* ---------- histogram ---------- */
+function drawHist(){const c=prepare('hist');if(!c)return;const {ctx,w,h}=c,s=xScale(w),TOP=14,B=42,pH=h-TOP-B,base=TOP+pH,right=w-s.R,count=$('scale').value==='count',F=count?N:1,log=$('log').checked,dense=s.dx<6,sigma=sd(),m=mu();
+ const on=id=>$(id).checked&&!$(id).disabled,obs=k=>N?counts[k]/N*F:0,err=k=>N?F*Math.sqrt(q[k]*(1-q[k])/N):0;
+ const ks=[];for(let k=s.a;k<=s.b;k++)ks.push(k);
+ const showN=on('normal')&&sigma>0,showP=on('poisson'),showE=on('bars')&&N>0,old=on('showPrev')&&prev,theory=F>0;
+ let max=0;for(const k of ks){max=Math.max(max,obs(k));if(on('exact'))max=Math.max(max,q[k]*F);if(showE)max=Math.max(max,q[k]*F+err(k));if(showP)max=Math.max(max,poissonP(k)*F);if(old&&k<=prev.n)max=Math.max(max,prev.counts[k]/prev.N*F)}
+ if(showN)max=Math.max(max,normalP(m)*F);if(!(max>0))max=1;
+ let lo=0,hi,ticks=[];
+ if(log){hi=10**Math.ceil(Math.log10(max*1.05));let least=Infinity;for(const k of ks)if(q[k]>0)least=Math.min(least,q[k]*(F||1));lo=10**Math.floor(Math.log10(Math.max(least,hi*1e-8)));if(hi/lo<100)lo=hi/100;const d=Math.round(Math.log10(hi/lo)),st=Math.ceil(d/6);for(let i=0;i<=d;i+=st){const e=Math.round(Math.log10(hi))-i;ticks.push([10**e,e>=0&&e<=4?big(10**e):e<0&&e>=-2?String(+(10**e).toFixed(2)):'10'+sup(e)])}}
+ else{let st=step125(max*1.04/5);if(count)st=Math.max(1,st);hi=Math.max(max*1.06,st);const dec=Math.max(0,-Math.floor(Math.log10(st)+1e-9));for(let i=0;i*st<=hi*(1+1e-9);i++)ticks.push([i*st,count?big(Math.round(i*st)):(i*st).toFixed(dec)])}
+ const Y=v=>log?(v>0?base-pH*Math.max(-1,Math.log(v/lo)/Math.log(hi/lo)):base+pH):base-pH*v/hi;
+ ctx.font='11px '+FONT;ctx.textBaseline='middle';ctx.textAlign='right';ctx.lineWidth=1;for(const [v,t] of ticks){ctx.strokeStyle='#e0e8ed';ctx.beginPath();ctx.moveTo(s.L,Y(v));ctx.lineTo(right,Y(v));ctx.stroke();ctx.fillStyle='#486070';ctx.fillText(t,s.L-6,Y(v))}
+ ctx.save();ctx.beginPath();ctx.rect(s.L,TOP-8,right-s.L,pH+8);ctx.clip();
+ ctx.fillStyle=COL.obs;const bw=dense?Math.max(.8,s.dx):s.dx*.8;for(const k of ks)if(counts[k]){const y=Y(obs(k));ctx.fillRect(s.X(k)-bw/2,y,bw,base-y)}
+ if(old){ctx.strokeStyle=COL.prev;ctx.lineWidth=2;ctx.beginPath();ks.forEach((k,i)=>{const y=Y(k<=prev.n?prev.counts[k]/prev.N*F:0),x=s.X(k)-s.dx/2;i?ctx.lineTo(x,y):ctx.moveTo(x,y);ctx.lineTo(x+s.dx,y)});ctx.stroke()}
+ const curve=(f,col,dash,wd=2)=>{ctx.strokeStyle=col;ctx.lineWidth=wd;ctx.setLineDash(dash);ctx.beginPath();f();ctx.stroke();ctx.setLineDash([])};
+ if(theory){
+  if(showE){if(dense){ctx.fillStyle='rgba(224,138,30,.3)';ctx.beginPath();ks.forEach((k,i)=>{const y=Y(q[k]*F+err(k));i?ctx.lineTo(s.X(k),y):ctx.moveTo(s.X(k),y)});for(const k of ks.slice().reverse())ctx.lineTo(s.X(k),Y(Math.max(0,q[k]*F-err(k))));ctx.fill()}
+   else{ctx.strokeStyle='#8a4c00';ctx.lineWidth=1.6;const cap=Math.min(6,s.dx*.2);for(const k of ks){if(!(q[k]>0))continue;const x=s.X(k),a=Y(q[k]*F+err(k)),b=Y(Math.max(0,q[k]*F-err(k)));ctx.beginPath();ctx.moveTo(x,a);ctx.lineTo(x,b);ctx.moveTo(x-cap,a);ctx.lineTo(x+cap,a);ctx.moveTo(x-cap,b);ctx.lineTo(x+cap,b);ctx.stroke()}}}
+  if(showN)curve(()=>{for(let i=0;i<=2*(right-s.L);i++){const x=s.L+i/2,k=s.a+(x-s.L)/s.dx-.5;i?ctx.lineTo(x,Y(normalP(k)*F)):ctx.moveTo(x,Y(normalP(k)*F))}},COL.normal,[7,4]);
+  if(showP){curve(()=>ks.forEach((k,i)=>i?ctx.lineTo(s.X(k),Y(poissonP(k)*F)):ctx.moveTo(s.X(k),Y(poissonP(k)*F))),COL.poisson,[2,3],1.8);if(!dense)for(const k of ks){const x=s.X(k),y=Y(poissonP(k)*F);ctx.fillStyle=COL.poisson;ctx.fillRect(x-3.5,y-3.5,7,7)}}
+  if(on('exact')){if(dense)curve(()=>ks.forEach((k,i)=>i?ctx.lineTo(s.X(k),Y(q[k]*F)):ctx.moveTo(s.X(k),Y(q[k]*F))),COL.exact,[]);else for(const k of ks)if(q[k]>0||!log){const r=Math.min(4.5,s.dx*.3);dot(ctx,s.X(k),Y(q[k]*F),r+1.2,'#fff');dot(ctx,s.X(k),Y(q[k]*F),r,COL.exact)}}}
+ if(on('markers')){for(const [k,d] of sigma>0?[[m-sigma,[4,4]],[m,[]],[m+sigma,[4,4]]]:[[m,[]]])curve(()=>{ctx.moveTo(s.X(k),TOP);ctx.lineTo(s.X(k),base)},COL.model,d,1.8);
+  if(N){const x=s.X(sum/N);ctx.fillStyle=COL.sample;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-7,TOP-7);ctx.lineTo(x+7,TOP-7);ctx.lineTo(x,TOP+6);ctx.closePath();ctx.fill();ctx.stroke()}}
+ ctx.restore();ctx.strokeStyle='#516977';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(s.L,TOP);ctx.lineTo(s.L,base);ctx.lineTo(right,base);ctx.stroke();
+ ctx.fillStyle='#486070';ctx.textAlign='center';ctx.textBaseline='top';const st=Math.max(1,step125((walk()?38:30)/s.dx)),off=walk()?Math.floor(n/2)%st:0;for(const k of ks)if((k-off)%st===0)ctx.fillText(String(toCoord(k)).replace('-','−'),s.X(k),base+6);
+ ctx.font='12px '+FONT;ctx.textBaseline='bottom';ctx.fillText(walk()?'Displacement, x = 2k − n':'Number of right turns, k',(s.L+right)/2,h-3);ctx.save();ctx.translate(3,TOP+pH/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='top';ctx.fillText(count?'Number of balls':'Fraction of balls',0,0);ctx.restore();
+ $('hist').setAttribute('aria-label','Histogram of '+N+' balls over '+(n+1)+' bins. '+(N?'Sample mean '+toCoord(sum/N).toFixed(3)+'. ':'')+'Model mean '+toCoord(m).toFixed(3)+'.');
+ const L=[],sw=(inner,t)=>'<span><svg width="22" height="12" aria-hidden="true">'+inner+'</svg>'+t+'</span>',line=(col,d='',wd=2)=>'<path d="M0 6H22" stroke="'+col+'" stroke-width="'+wd+'" stroke-dasharray="'+d+'"/>';
+ if(N)L.push(sw('<rect x="4" y="0" width="14" height="12" fill="'+COL.obs+'"/>','Observed'));if(on('exact')&&theory)L.push(sw(dense?line(COL.exact):'<circle cx="11" cy="6" r="4.5" fill="'+COL.exact+'"/>','Exact binomial'));if(showE)L.push(sw(dense?'<rect y="1" width="22" height="10" fill="#f3d3a8"/>':'<path d="M11 1V11M7 1H15M7 11H15" stroke="#8a4c00" stroke-width="1.6"/>','Expected scatter, ±1 SD'));
+ if(showN&&theory)L.push(sw(line(COL.normal,'7 4'),'Normal'));if(showP&&theory)L.push(sw(line(COL.poisson,'2 3')+'<rect x="8" y="3" width="6" height="6" fill="'+COL.poisson+'"/>','Poisson'));if(on('markers')){L.push(sw(line(COL.model),sigma>0?'Model mean (dashed: ±1 SD)':'Model mean'));if(N)L.push(sw('<path d="M4 1H18L11 12Z" fill="'+COL.sample+'"/>','Sample mean'))}
+ if(old)L.push(sw(line(COL.prev),'Previous run: n = '+prev.n+', p = '+prev.p+', '+big(prev.N)+' balls'+(count?', scaled to this run':'')));$('legend').innerHTML=L.join('')}
+
+/* ---------- convergence ---------- */
+function drawConv(){const c=prepare('conv');if(!c)return;const {ctx,w,h}=c,L=52,R=12,T=10,B=38,pW=w-L-R,pH=h-T-B,hi=Math.max(100,10**Math.ceil(Math.log10(Math.max(1,N))-1e-9)),m=mu(),s=sd()||.5,span=2.4*s,X=v=>L+pW*Math.log(v)/Math.log(hi),Y=v=>T+pH/2-pH/2*(v-m)/span,f=walk()?2:1;
+ ctx.save();ctx.beginPath();ctx.rect(L,T,pW,pH);ctx.clip();if(sd()>0){ctx.fillStyle='#d5eadf';ctx.beginPath();for(let i=0;i<=100;i++){const v=hi**(i/100);i?ctx.lineTo(X(v),Y(m+s/Math.sqrt(v))):ctx.moveTo(X(v),Y(m+s))}for(let i=100;i>=0;i--){const v=hi**(i/100);ctx.lineTo(X(v),Y(m-s/Math.sqrt(v)))}ctx.fill()}
+ ctx.strokeStyle=COL.model;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(L,Y(m));ctx.lineTo(L+pW,Y(m));ctx.stroke();
+ if(N){const P=history.concat([[N,sum/N]]);ctx.strokeStyle=COL.obs;ctx.lineWidth=2;ctx.beginPath();P.forEach(([a,b],i)=>i?ctx.lineTo(X(a),Y(b)):ctx.moveTo(X(a),Y(b)));ctx.stroke();dot(ctx,X(N),Y(sum/N),4,COL.sample)}ctx.restore();
+ ctx.strokeStyle='#516977';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+pH);ctx.lineTo(L+pW,T+pH);ctx.stroke();ctx.font='11px '+FONT;ctx.fillStyle='#486070';ctx.textAlign='center';ctx.textBaseline='top';for(let v=1;v<=hi;v*=10){const t=big(v);ctx.fillText(t,Math.min(X(v),w-1-ctx.measureText(t).width/2),T+pH+5)};
+ ctx.textAlign='right';ctx.textBaseline='middle';const st=step125(2*span*f/5),c0=toCoord(m),dec=Math.max(0,-Math.floor(Math.log10(st)+1e-9));for(let i=Math.ceil((c0-span*f)/st);i*st<=c0+span*f;i++){const v=i*st;ctx.fillText(v.toFixed(dec).replace('-','−'),L-6,Y(m+(v-c0)/f))}
+ ctx.font='12px '+FONT;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('Number of balls, N (log scale)',L+pW/2,h-2);ctx.save();ctx.translate(2,T+pH/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='top';ctx.fillText(walk()?'Mean displacement':'Sample mean of k',0,0);ctx.restore()}
+
+/* ---------- text ---------- */
+function drawText(){
+ const m=mu(),s=sd(),f=walk()?2:1,mean=N?sum/N:0,v=N>1?counts.reduce((a,c,k)=>a+c*(k-mean)**2,0)/(N-1):0,ss=Math.sqrt(v),chi=N?chiSquare():null,sub=walk()?' (x)':'';
+ $('stats').innerHTML=[['Sample size, N',big(N)],['Sample mean'+sub,N?toCoord(mean).toFixed(3):'—'],['Model mean'+sub,toCoord(m).toFixed(3)],['Sample SD'+sub,N>1?(f*ss).toFixed(3):'—'],['Model SD'+sub,(f*s).toFixed(3)],['Standard error of the mean'+sub,N>1?(f*ss/Math.sqrt(N)).toFixed(4):'—'],['Relative width, σ/n',(s/n).toFixed(4)],['χ² (degrees of freedom)',chi?chi.x.toFixed(1)+' ('+chi.dof+')':'—']].map(([a,b])=>'<div>'+a+'<strong>'+b.replace('-','−')+'</strong></div>').join('');
+ $('chiNote').textContent=chi?'Chi-square p-value: '+(chi.P<.001?'below 0.001':chi.P.toFixed(3))+'. If the model is right, a mismatch at least this large happens in that fraction of runs. Bins expecting fewer than 5 balls are pooled.':'Chi-square needs enough balls for at least two groups of bins to expect 5 or more each.';
+ const a=[];if($('normal').checked){if(s===0)a.push('The normal curve is not drawn because the standard deviation is zero.');else if(Math.min(m,n-m)<5)a.push('The normal approximation is unreliable here: np or n(1−p) is below 5.')}if($('poisson').checked&&p>.1)a.push('The Poisson approximation needs a small p; here p is above 0.1.');if($('scale').value==='count'&&!N)a.push('Drop some balls to see theory on the count axis.');$('approxNote').textContent=a.join(' ');
+ const active=queue.length+balls.length>0;$('pause').disabled=!active;$('pause').textContent=paused?'Resume':'Pause';$('finish').disabled=!active;
+ $('status').textContent=active?(paused?'Paused: ':'')+big(batchDone)+' of '+big(batchSize)+' balls landed':N?big(N)+(N===1?' ball':' balls')+' collected':'No balls yet.';
+ $('undoBox').hidden=!(prev&&!N&&!active);if(prev)$('undoText').textContent='Cleared a run of '+big(prev.N)+' balls (n = '+prev.n+', p = '+prev.p+').';$('showPrev').disabled=!prev;
+ const T=$('trace');T.hidden=!trace;if(trace){const done=trace.t>=n,upto=Math.min(n,Math.floor(trace.t)),seq=trace.a.slice(1,upto+1).map((k,i)=>k>trace.a[i]?'R':'L').join(''),k=trace.a[n];T.innerHTML='Path: <b class="seq">'+(seq||'…')+'</b>'+(done?'<br>Bin k = '+k+'. This is one of '+pathsText(k)+(pathsText(k)==='1'?' path':' paths')+' to that bin, each with probability '+prob(Math.exp((k?k*Math.log(p):0)+(n-k?(n-k)*Math.log1p(-p):0)))+'. Together they give P('+k+') = '+prob(q[k])+'.':'')}
+ $('shareNote').textContent='';$('shareBox').hidden=true;if($('tableBox').open)drawTable()}
+function drawTable(){const s=Math.max(1,sd()),rows=[];let skipped=0;for(let k=0;k<=n;k++){if(n>NBOARD&&!counts[k]&&Math.abs(k-mu())>5*s){skipped++;continue}rows.push('<tr><th scope="row">'+k+'</th><td>'+String(2*k-n).replace('-','−')+'</td><td>'+pathsText(k)+'</td><td>'+big(counts[k])+'</td><td>'+(N?(counts[k]/N).toFixed(5):'—')+'</td><td>'+prob(q[k])+'</td></tr>')}$('data').innerHTML=rows.join('');$('tableNote').textContent=skipped?'Empty bins more than 5 SD from the mean are left out here but included in the CSV file.':''}
+function drawAll(){drawText();drawBoard();drawHist();drawConv()}
+
+/* ---------- controls ---------- */
+const cleanN=v=>Math.min(NMAX,Math.max(1,Math.round(v))),cleanP=v=>Math.min(1,Math.max(0,v));
+function fromInput(id,clean,apply){const raw=$(id).value.trim(),v=Number(raw);if(raw===''||!Number.isFinite(v)){sync();return}const c=clean(v);if(c===(id==='rowsNum'?n:p))sync();else apply(c);if(c!==v&&!(id==='rowsNum'&&Math.round(v)===c))$('status').textContent=(id==='rowsNum'?'Rows must be from 1 to 1000, so '+c+' is used.':'Probability must be from 0 to 1, so '+c+' is used.')}
+$('rows').addEventListener('input',e=>configure(+e.target.value,p));$('prob').addEventListener('input',e=>configure(n,+e.target.value));
+$('rowsNum').addEventListener('change',()=>fromInput('rowsNum',cleanN,v=>configure(v,p)));$('probNum').addEventListener('change',()=>fromInput('probNum',cleanP,v=>configure(n,v)));
+document.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>configure(+b.dataset.n,p)));
+$('seed').addEventListener('change',()=>configure(n,p));
+$('speed').addEventListener('input',e=>$('speedOut').textContent=e.target.value);
+// On narrow screens the controls sit above the plots, so bring the plots into view.
+function showPlots(){if(innerWidth<=700)$(n>NBOARD?'hist':'board').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})}
+$('drop').addEventListener('click',()=>{drop(+$('batch').value);showPlots()});$('one').addEventListener('click',()=>{drop(1);showPlots()});
+$('pause').addEventListener('click',()=>{paused=!paused;if(paused){cancelAnimationFrame(raf);raf=0}else start();drawAll()});
+$('finish').addEventListener('click',()=>{flush();announce();drawAll()});
+$('clear').addEventListener('click',()=>configure(n,p));$('undo').addEventListener('click',restore);
+const DEFAULT_ON=['exact','markers'],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function defaults(){for(const id of CHECKS)$(id).checked=DEFAULT_ON.includes(id);for(const id of SELECTS)$(id).selectedIndex=0;$('batch').value='1000';$('speed').value=5;$('speedOut').textContent='5';$('animate').checked=!calm;$('seed').value=''}
+$('reset').addEventListener('click',()=>{newSample(false);prev=null;N=0;defaults();configure(12,.5)});
+for(const id of [...CHECKS,...SELECTS])$(id).addEventListener('change',drawAll);
+$('tableBox').addEventListener('toggle',()=>{if($('tableBox').open)drawTable()});
+$('csv').addEventListener('click',()=>{const rows=['rows,p,seed,balls,k,x,count,observed_fraction,exact_probability'];for(let k=0;k<=n;k++)rows.push([n,p,seed,N,k,2*k-n,counts[k],N?counts[k]/N:'',q[k]].join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')+'\n'],{type:'text/csv;charset=utf-8'}));a.download='plinko.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+
+/* ---------- links, e.g. ?n=12&p=0.5&seed=42&balls=1000 ---------- */
+function shareLink(){const u=new URLSearchParams({n,p});u.set('seed',seed);if(N)u.set('balls',N);if($('scale').value==='count')u.set('axis','count');if(walk())u.set('coord','x');if($('range').value==='near')u.set('range','near');for(const id of CHECKS)if(id!=='showPrev'&&$(id).checked!==DEFAULT_ON.includes(id))u.set(id,$(id).checked?1:0);return location.href.split(/[?#]/)[0]+'?'+u}
+function loadLink(){const u=new URLSearchParams(location.search),num=k=>{const s=u.get(k);return s===null||s.trim()===''?NaN:Number(s)};if(Number.isFinite(num('n')))n=cleanN(num('n'));if(Number.isFinite(num('p')))p=cleanP(num('p'));const s=num('seed');if(Number.isInteger(s)&&s>=0&&s<=4294967295)$('seed').value=s;if(u.get('axis')==='count')$('scale').value='count';if(u.get('coord')==='x')$('coord').value='x';if(u.get('range')==='near')$('range').value='near';for(const id of CHECKS)if(id!=='showPrev'&&u.has(id))$(id).checked=u.get(id)==='1';
+ reseed();emptySample();const b=num('balls');if(Number.isInteger(b)&&b>0)for(let i=Math.min(b,1e6,Math.floor(3e8/n));i>0;i--)record(fall())}
+$('share').addEventListener('click',async()=>{const link=shareLink();try{await navigator.clipboard.writeText(link);$('shareNote').textContent='Link copied. It recreates this exact sample.'}catch{$('shareBox').hidden=false;$('shareBox').value=link;$('shareBox').select();$('shareNote').textContent='Copy the link below. It recreates this exact sample.'}});
+const watcher=new ResizeObserver(()=>{drawBoard();drawHist();drawConv()});for(const id of ['board','hist','conv'])watcher.observe($(id));
+defaults();loadLink();sync();drawAll();
+</script>
+</body>
+</html>
